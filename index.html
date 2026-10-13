@@ -426,14 +426,11 @@
                     <div class="scenario-btn" data-scenario="speed" onclick="selectScenario('speed')">B. 時速覆蓋分析<br><span style="font-weight:normal;color:#999;">(km/h)</span></div>
                     <div class="scenario-btn" data-scenario="pressure" onclick="selectScenario('pressure')">C. 踩踏出力分析<br><span style="font-weight:normal;color:#999;">(壓力指數)</span></div>
                     <div class="scenario-btn" data-scenario="cadence" onclick="selectScenario('cadence')">D. 巡航迴轉速分析<br><span style="font-weight:normal;color:#999;">(RPM)</span></div>
+                    <div class="scenario-btn" data-scenario="gearInches" onclick="selectScenario('gearInches')">E. Gear Inches<br><span style="font-weight:normal;color:#999;">(業界標準)</span></div>
                 </div>
                 <div class="form-hint" id="scenarioHint"></div>
 
                 <div class="form-row">
-                    <div class="form-group">
-                        <label>輪胎(mm)</label>
-                        <input type="number" id="tireCirc" value="2105">
-                    </div>
                     <div class="form-group">
                         <label>轉速(RPM)</label>
                         <input type="number" id="targetRpm" value="90">
@@ -443,6 +440,7 @@
                         <input type="number" id="targetSpeed" value="30">
                     </div>
                 </div>
+                <div class="form-hint">輪徑現已改為各方案獨立設定，見下方各方案卡片。</div>
             </div>
 
             <div class="config-card" style="border-left: 4px solid var(--c1-color);">
@@ -464,6 +462,16 @@
                 <div class="form-group">
                     <label>飛輪 (橫線分隔)</label>
                     <input type="text" id="cogs1" value="12-13-14-15-16-17-19-21-24-27">
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>輪徑規格</label>
+                        <select id="wheelPreset1" onchange="onWheelPresetChange(1)"></select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>周長(mm)</label>
+                        <input type="number" id="tireCirc1" value="2105" onchange="onTireCircManualChange(1)">
+                    </div>
                 </div>
                 <div class="form-group">
                     <label>交叉鏈禁區（每側禁用幾個最外側飛輪檔，0=關閉）</label>
@@ -491,6 +499,16 @@
                     <label>飛輪齒數</label>
                     <input type="text" id="cogs2" value="11-12-13-14-16-18-20-22-25-28-32">
                 </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>輪徑規格</label>
+                        <select id="wheelPreset2" onchange="onWheelPresetChange(2)"></select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>周長(mm)</label>
+                        <input type="number" id="tireCirc2" value="2105" onchange="onTireCircManualChange(2)">
+                    </div>
+                </div>
                 <div class="form-group">
                     <label>交叉鏈禁區（每側禁用幾個最外側飛輪檔，0=關閉）</label>
                     <input type="number" id="crossBan2" value="1" min="0" step="1">
@@ -516,6 +534,16 @@
                 <div class="form-group">
                     <label>飛輪齒數</label>
                     <input type="text" id="cogs3" value="10-11-12-13-14-15-17-19-21-24-28-33">
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>輪徑規格</label>
+                        <select id="wheelPreset3" onchange="onWheelPresetChange(3)"></select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>周長(mm)</label>
+                        <input type="number" id="tireCirc3" value="2105" onchange="onTireCircManualChange(3)">
+                    </div>
                 </div>
                 <div class="form-group">
                     <label>交叉鏈禁區（單盤請填 0）</label>
@@ -573,11 +601,67 @@
         const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d'];
 
         const SCENARIOS = {
-            ratio:    { title: '傳動齒比 (大盤 ÷ 飛輪)', unit: '', hint: 'A：看齒比範圍分佈，比較各方案的疏密與涵蓋範圍。' },
-            speed:    { title: '預估時速 (km/h)', unit: 'km/h', hint: 'B：固定迴轉速下，各檔位對應的時速範圍。' },
-            pressure: { title: '踩踏壓力指數 [(齒比÷曲柄)×1000]', unit: '', hint: 'C：找出最輕鬆爬坡檔、最省力巡航檔，比較不同曲柄長度的出力差異。' },
-            cadence:  { title: '維持目標時速所需迴轉速 (RPM)', unit: 'rpm', hint: 'D：固定目標時速下，各檔位需要維持多少 RPM，找出最適合巡航的檔位。' }
+            ratio:      { title: '傳動齒比 (大盤 ÷ 飛輪)', unit: '', hint: 'A：看齒比範圍分佈，比較各方案的疏密與涵蓋範圍。' },
+            speed:      { title: '預估時速 (km/h)', unit: 'km/h', hint: 'B：固定迴轉速下，各檔位對應的時速範圍。' },
+            pressure:   { title: '踩踏壓力指數 [(齒比÷曲柄)×1000]', unit: '', hint: 'C：找出最輕鬆爬坡檔、最省力巡航檔，比較不同曲柄長度的出力差異。' },
+            cadence:    { title: '維持目標時速所需迴轉速 (RPM)', unit: 'rpm', hint: 'D：固定目標時速下，各檔位需要維持多少 RPM，找出最適合巡航的檔位。' },
+            gearInches: { title: 'Gear Inches（齒輪英吋，業界慣用標準）', unit: 'in', hint: 'E：業界慣用的齒比表示法 = 輪徑(英吋) × 齒比，可跨輪徑直接比較傳動大小。' }
         };
+
+        // 常見輪徑規格（周長 mm），依 ETRTO/業界慣用對照表取值。
+        // 選了某個規格後自動帶入對應的周長(mm)，使用者仍可在「周長(mm)」欄位自行覆寫（視為自訂）。
+        const WHEEL_PRESETS = [
+            { value: '2105', label: '700×25C（公路車常見）' },
+            { value: '2096', label: '700×23C' },
+            { value: '2136', label: '700×28C' },
+            { value: '2148', label: '650B / 27.5"×2.1' },
+            { value: '2050', label: '26"×1.95' },
+            { value: '2070', label: '26"×2.125' },
+            { value: '1565', label: '20"×1-1/4（ISO451，小徑/摺疊競賽）' },
+            { value: '1515', label: '20"×1.75（ISO406，小徑/BMX常見）' },
+            { value: 'custom', label: '自訂（手動輸入周長）' }
+        ];
+
+        function populateWheelPresets() {
+            for (let i = 1; i <= 3; i++) {
+                const sel = document.getElementById(`wheelPreset${i}`);
+                if (!sel || sel.options.length > 0) continue; // 避免重複填充
+                WHEEL_PRESETS.forEach(opt => {
+                    const el = document.createElement('option');
+                    el.value = opt.value;
+                    el.textContent = opt.label;
+                    sel.appendChild(el);
+                });
+                // 預設值 2105 對應第一個選項，非自訂
+                sel.value = '2105';
+            }
+        }
+
+        function onWheelPresetChange(id) {
+            const sel = document.getElementById(`wheelPreset${id}`);
+            const input = document.getElementById(`tireCirc${id}`);
+            if (sel.value !== 'custom') {
+                input.value = sel.value;
+            }
+            updateChart();
+        }
+
+        function onTireCircManualChange(id) {
+            // 使用者手動改了周長數值，且跟目前選的預設值不同時，下拉選單自動切到「自訂」
+            const sel = document.getElementById(`wheelPreset${id}`);
+            const input = document.getElementById(`tireCirc${id}`);
+            const matched = WHEEL_PRESETS.find(opt => opt.value === input.value);
+            sel.value = matched ? matched.value : 'custom';
+            updateChart();
+        }
+
+        // 依目前周長(mm)反查最接近的預設規格；找不到完全相符則選「自訂」
+        function syncWheelPresetFromCirc(id) {
+            const input = document.getElementById(`tireCirc${id}`);
+            const sel = document.getElementById(`wheelPreset${id}`);
+            const matched = WHEEL_PRESETS.find(opt => opt.value === input.value);
+            sel.value = matched ? matched.value : 'custom';
+        }
 
         function showError(msg) {
             const el = document.getElementById('errorBanner');
@@ -821,12 +905,10 @@
         };
 
         function getGlobalSettings() {
-            const tireCircRaw = parseFloat(document.getElementById('tireCirc').value);
             const rpmRaw = parseFloat(document.getElementById('targetRpm').value);
             const speedRaw = parseFloat(document.getElementById('targetSpeed').value);
             const jumpThRaw = parseFloat(document.getElementById('jumpThreshold').value);
             return {
-                tireCirc: (isNaN(tireCircRaw) || tireCircRaw <= 0 ? 2105 : tireCircRaw) / 1000,
                 targetRpm: isNaN(rpmRaw) || rpmRaw <= 0 ? 90 : rpmRaw,
                 targetSpeed: isNaN(speedRaw) || speedRaw <= 0 ? 30 : speedRaw,
                 jumpThreshold: (isNaN(jumpThRaw) || jumpThRaw <= 0) ? 20 : jumpThRaw
@@ -847,6 +929,9 @@
             const crossBanRaw = parseInt(document.getElementById(`crossBan${id}`).value);
             const crossBan = (isNaN(crossBanRaw) || crossBanRaw < 0) ? 0 : crossBanRaw;
 
+            const tireCircRaw = parseFloat(document.getElementById(`tireCirc${id}`).value);
+            const tireCirc = (isNaN(tireCircRaw) || tireCircRaw <= 0 ? 2105 : tireCircRaw) / 1000; // 轉成公尺，跟原本global.tireCirc單位一致
+
             if (rings.length === 0 || cogs.length === 0) {
                 throw new Error(`設定 ${id}（${name}）的大盤或飛輪齒數格式有誤，請檢查輸入`);
             }
@@ -854,7 +939,7 @@
             const prefix = getRingPrefix(rings.length);
             document.getElementById(`sysInfo${id}`).innerText = `(${prefix}盤, ${cogs.length}速)`;
 
-            return { name, rings, cogs, crank, crossBan, id };
+            return { name, rings, cogs, crank, crossBan, tireCirc, id };
         }
 
         // 大對大、小對小要避免：大盤配最大的N個飛輪、小盤配最小的N個飛輪
@@ -872,16 +957,21 @@
             return false;
         }
 
-        function computeYValue(ratio, crank, global) {
+        // tireCirc：該方案自己的輪胎周長（公尺），不再是全局共用值
+        function computeYValue(ratio, crank, tireCirc, global) {
             const pressureIndex = (ratio / crank) * 1000;
-            const devMeters = ratio * global.tireCirc;
+            const devMeters = ratio * tireCirc;
             const speedKmh = devMeters * global.targetRpm * 60 / 1000;
             const reqCadence = (global.targetSpeed * 1000) / (devMeters * 60);
+            // Gear Inches = 輪徑(英吋) × 齒比；輪徑由周長(公尺)反推：輪徑(m) = 周長 / π，再換算成英吋 (÷0.0254)
+            const wheelDiameterInches = (tireCirc / Math.PI) / 0.0254;
+            const gearInches = ratio * wheelDiameterInches;
             switch (currentYMode) {
                 case 'ratio': return ratio;
                 case 'pressure': return pressureIndex;
                 case 'speed': return speedKmh;
                 case 'cadence': return reqCadence;
+                case 'gearInches': return gearInches;
             }
             return ratio;
         }
@@ -1050,7 +1140,7 @@
                     config.rings.forEach((ring, ringPos) => {
                         config.cogs.forEach((cog, cogIndex) => {
                             const ratio = ring / cog;
-                            const yVal = computeYValue(ratio, config.crank, global);
+                            const yVal = computeYValue(ratio, config.crank, config.tireCirc, global);
                             const excluded = isCrossChainExcluded(cogIndex, config.cogs.length, ringPos, config.rings.length, config.crossBan);
                             allPts.push({
                                 ring, cog, ratio, crank: config.crank,
@@ -1397,9 +1487,9 @@
                 shiftStrategy: currentShiftStrategy,
                 maxShiftSteps: maxShiftSteps,
                 global: global,
-                c1: { name: configs[0].name, rings: document.getElementById('rings1').value, cogs: document.getElementById('cogs1').value, crank: configs[0].crank, crossBan: configs[0].crossBan },
-                c2: { name: configs[1].name, rings: document.getElementById('rings2').value, cogs: document.getElementById('cogs2').value, crank: configs[1].crank, crossBan: configs[1].crossBan },
-                c3: { name: configs[2].name, rings: document.getElementById('rings3').value, cogs: document.getElementById('cogs3').value, crank: configs[2].crank, crossBan: configs[2].crossBan }
+                c1: { name: configs[0].name, rings: document.getElementById('rings1').value, cogs: document.getElementById('cogs1').value, crank: configs[0].crank, crossBan: configs[0].crossBan, tireCircMm: document.getElementById('tireCirc1').value },
+                c2: { name: configs[1].name, rings: document.getElementById('rings2').value, cogs: document.getElementById('cogs2').value, crank: configs[1].crank, crossBan: configs[1].crossBan, tireCircMm: document.getElementById('tireCirc2').value },
+                c3: { name: configs[2].name, rings: document.getElementById('rings3').value, cogs: document.getElementById('cogs3').value, crank: configs[2].crank, crossBan: configs[2].crossBan, tireCircMm: document.getElementById('tireCirc3').value }
             };
             localStorage.setItem('gearToolConfig', JSON.stringify(data));
         }
@@ -1407,7 +1497,6 @@
         function loadFromConfigData(data) {
             if (!data) return;
             if (data.global) {
-                document.getElementById('tireCirc').value = (data.global.tireCirc * 1000) || 2105;
                 document.getElementById('targetRpm').value = data.global.targetRpm || 90;
                 document.getElementById('targetSpeed').value = data.global.targetSpeed || 30;
                 document.getElementById('jumpThreshold').value = data.global.jumpThreshold || 20;
@@ -1422,6 +1511,14 @@
                     if (typeof conf.crossBan !== 'undefined') {
                         document.getElementById(`crossBan${i}`).value = conf.crossBan;
                     }
+                    // 舊版存檔可能沒有各方案獨立輪徑（當時是全局 data.global.tireCirc），
+                    // 若新欄位缺失則退回舊版全局值，讓舊設定檔也能平滑升級
+                    if (typeof conf.tireCircMm !== 'undefined') {
+                        document.getElementById(`tireCirc${i}`).value = conf.tireCircMm;
+                    } else if (data.global && typeof data.global.tireCirc === 'number') {
+                        document.getElementById(`tireCirc${i}`).value = Math.round(data.global.tireCirc * 1000);
+                    }
+                    syncWheelPresetFromCirc(i);
                 }
             }
             if (data.yMode && SCENARIOS[data.yMode]) {
@@ -1481,6 +1578,7 @@
 
         window.onload = () => {
             document.getElementById('scenarioHint').innerText = SCENARIOS['ratio'].hint;
+            populateWheelPresets();
             try {
                 const savedData = localStorage.getItem('gearToolConfig');
                 if (savedData) {
