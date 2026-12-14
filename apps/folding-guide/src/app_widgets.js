@@ -100,6 +100,52 @@
         `;
     }
 
+    function openInProGearCalc() {
+        const wKey = document.getElementById("calcWheel").value;
+        const hKey = document.getElementById("calcHub").value;
+        const chainring = document.getElementById("calcChainring").value;
+        const cadence = document.getElementById("calcCadence").value;
+        const cassetteStr = document.getElementById("calcCassette").value;
+        const wSpec = WHEEL_SPECS[wKey] || WHEEL_SPECS["16_349"];
+        const cogs = cassetteStr.split(/[,，\s\-]+/).map(x => parseInt(x.trim(), 10)).filter(x => !isNaN(x) && x > 0);
+        const params = new URLSearchParams({
+            name: wSpec.name.split(" ")[0] + " 折疊車配置",
+            rings: String(chainring),
+            cogs: (cogs.length ? cogs : [12, 16]).join("-"),
+            circ: String(wSpec.circ),
+            hub: hKey,
+            rpm: String(cadence)
+        });
+        window.location.href = "../gear-calc/index.html?" + params.toString();
+    }
+
+    function openProGearForSeries(id) {
+        const item = SERIES_DATA.find(x => x.id === id);
+        if (!item) return;
+        const ws = (item.wheelSize || "").toLowerCase();
+        let circ = 1490;
+        if (ws.includes("8\"") || ws.includes("137")) circ = 645;
+        else if (ws.includes("14")) circ = 1020;
+        else if (ws.includes("305")) circ = 1190;
+        else if (ws.includes("349")) circ = 1300;
+        else if (ws.includes("355") || ws.includes("18")) circ = 1345;
+        else if (ws.includes("451")) circ = 1545;
+        else if (ws.includes("406") || ws.includes("20")) circ = 1490;
+        else if (ws.includes("520") || ws.includes("24")) circ = 1755;
+        else if (ws.includes("26")) circ = 2070;
+        else if (ws.includes("700")) circ = 2105;
+
+        const isBrompton = (item.brand || "").toLowerCase().includes("brompton");
+        const params = new URLSearchParams({
+            name: `${item.brand} ${item.id}`,
+            rings: isBrompton ? "50" : "53/39",
+            cogs: isBrompton ? "12-16" : "11-12-13-15-17-19-21-24-28",
+            circ: String(circ),
+            hub: isBrompton ? "bwr" : "none"
+        });
+        window.location.href = "../gear-calc/index.html?" + params.toString();
+    }
+
     // Trunk Fit Simulator
     const TRUNK_MODELS = {
         "altis": { name: "Toyota Altis 12代 (國民轎車 470L)", type: "Sedan", L: 95, W: 105, H: 50, foldL: 170 },

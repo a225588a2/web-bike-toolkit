@@ -484,9 +484,14 @@
                 <div class="drawer-section-body">${item.buyingTraps}</div>
             </div>
 
-            <button class="hero-quick-btn" style="width:100%; justify-content:center; margin-top:10px;" onclick="openShopForBrand('${item.brand}')">
-                🏪 尋找全台 ${item.brand} 專業改裝/保養名店 ↗
-            </button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                <button class="hero-quick-btn" style="flex:1; min-width:200px; justify-content:center;" onclick="openShopForBrand('${item.brand}')">
+                    🏪 尋找全台 ${item.brand} 專業改裝/保養名店 ↗
+                </button>
+                <button class="hero-quick-btn accent-emerald" style="flex:1; min-width:200px; justify-content:center;" onclick="openProGearForSeries('${item.id}')">
+                    ⚙️ 帶入進階齒比幾何分析器試算 →
+                </button>
+            </div>
         `;
 
         drawer.setAttribute("data-hydrated", "true");

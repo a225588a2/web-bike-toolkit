@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>彎把 Fit 計算機 ｜ web-bike-toolkit</title>
+<meta name="claude:search" content="Bike fit calculator for converting a road bike to drop handlebars. Enter inseam, torso, arm and shoulder width to get saddle height, target reach and drop, frame stack and reach for buying, stem length and spacer solver, bar width, and bar and brake lever angle checks, with symptom-based adjustment tips and hover tooltips explaining each measurement. Blueprint-style tool page.">
+<style>
+/* __WBT_THEME_CSS__ */
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--ink:#10233F;--soft:#48566C;--faint:#7B8798;--paper:#EEF2EF;--panel:#E2E9E4;--panel2:#D7E0DA;--line:#C1CCC4;--blue:#2A5FA5;--bsoft:#DCE7F3;--warn:#B8451B;--wsoft:#F4E0D6;--good:#3B7A4C;--gsoft:#DDEBDF;
+--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--paper)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f8fafc;--soft:#94a3b8;--faint:#64748b;--paper:#0b0f17;--panel:#141b26;--panel2:#192231;--line:#2b394f;--blue:#38bdf8;--bsoft:#17293a;--warn:#fb923c;--wsoft:#392318;--good:#34d399;--gsoft:#132b24}}
+:root[data-theme="dark"]{--ink:#f8fafc;--soft:#94a3b8;--faint:#64748b;--paper:#0b0f17;--panel:#141b26;--panel2:#192231;--line:#2b394f;--blue:#38bdf8;--bsoft:#17293a;--warn:#fb923c;--wsoft:#392318;--good:#34d399;--gsoft:#132b24}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;max-width:1180px;margin:0 auto;padding:28px 24px 18px}
+h1{margin:0;font-size:clamp(22px,3.4vw,30px);font-weight:900;letter-spacing:-.01em}
+.sub{font:12px var(--mono);color:var(--faint);margin-top:4px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--soft);border-radius:6px;padding:6px 10px;font:12px var(--mono);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.btn-accent{border-color:var(--blue);color:var(--blue);background:var(--bsoft);font-weight:700}
+.fit-subnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;max-width:1180px;margin:0 auto;padding:0 24px 60px;align-items:start}
+@media(max-width:900px){.app{grid-template-columns:1fr;padding:0 16px 60px}header{padding:22px 16px 14px}}
+.card{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:14px;font-family:var(--mono);color:var(--blue);display:flex;gap:8px;align-items:center}
+.card h2 b{border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.f label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--soft);margin-bottom:3px}
+.f input,.f select{width:100%;font:14px var(--mono);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:7px 9px;outline:none}
+.f input:focus,.f select:focus{border-color:var(--blue)}
+.u{font:11px var(--mono);color:var(--faint)}
+.tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--blue);color:var(--blue);font:700 10px var(--mono);cursor:help;flex:0 0 auto;outline:none}
+.tip .pop{display:none;position:absolute;z-index:30;top:22px;left:-8px;width:min(270px,78vw);padding:10px 12px;background:var(--ink);color:var(--paper);border-radius:6px;font:400 12.5px/1.6 var(--sans);text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:auto}
+.tip.show .pop{display:block}
+.res{position:sticky;top:12px}
+@media(max-width:900px){.res{position:static}}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.row:last-child{border-bottom:0}
+.row .k{color:var(--soft)}
+.row .v{font:700 13.5px var(--mono);color:var(--blue);text-align:right}
+.note{font-size:12px;color:var(--faint);margin:8px 0 0}
+.chip{display:inline-block;font:11px var(--mono);padding:1px 7px;border-radius:10px;margin-left:6px}
+.chip.ok{background:var(--gsoft);color:var(--good)}.chip.bad{background:var(--wsoft);color:var(--warn)}
+.sym{display:flex;flex-wrap:wrap;gap:8px}
+.sym label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:3px 11px;font-size:13px;cursor:pointer;background:var(--paper)}
+.sym input{accent-color:var(--blue)}
+#symOut ul{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--soft)}
+#symOut li{margin-bottom:6px}#symOut b{color:var(--ink)}
+.sec{font:12px var(--mono);color:var(--faint);margin:14px 0 2px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<!-- __WBT_NAV__ -->
+<header>
+  <div><h1>彎把 Fit 計算機</h1><div class="sub">DROP-BAR CONVERSION · 填數值 → 得到調整／選車參數</div></div>
+  <div class="fit-subnav">
+    <a class="btn" href="./principles.html">🧭 Fit 心法</a>
+    <a class="btn" href="./geometry.html">📏 車架幾何圖鑑</a>
+    <button class="btn" id="theme" type="button">🌓 深／淺色</button>
+  </div>
+</header>
+<div class="app">
+<div>
+  <div class="card"><h2><b>1</b>身體數據</h2><div class="grid" id="body"></div></div>
+  <div class="card"><h2><b>2</b>騎乘取向</h2><div class="grid">
+    <div class="f"><label>騎乘取向<span class="tip" tabindex="0">i<span class="pop">舒適：長途／通勤，把手落差小。運動：一般公路騎乘。競技：重視風阻與出力，落差大。</span></span></label>
+      <select id="style"><option value="0">舒適</option><option value="1" selected>運動</option><option value="2">競技</option></select></div>
+    <div class="f"><label>柔軟度<span class="tip" tabindex="0">i<span class="pop">站姿膝蓋打直，雙手往腳尖下探：指尖碰不到小腿＝低；碰到腳趾＝中；手掌可貼地＝高。柔軟度低時落差應縮小。</span></span></label>
+      <select id="flex"><option value="0">低</option><option value="1" selected>中</option><option value="2">高</option></select></div>
+  </div></div>
+  <div class="card"><h2><b>3</b>車輛參數（選填）</h2>
+    <p class="note" style="margin:0 0 10px">填車架 Reach／Stack 可反推需要的龍頭長度與墊圈；留空則輸出「選車目標」。</p>
+    <div class="grid" id="bike"></div></div>
+  <div class="card"><h2><b>4</b>把手與煞變把安裝角度</h2><div class="grid" id="angles"></div>
+    <p class="note">下把平段約水平～略下傾、煞變把上表面約水平～略上翹，是常見起點。煞變把前端位置可用直尺沿下把平段向前延伸，約通過煞車桿尖端附近作為初始參考。</p></div>
+  <div class="card"><h2><b>5</b>目前不適症狀</h2><div class="sym" id="syms"></div><div id="symOut"></div></div>
+</div>
+<aside class="res">
+  <div class="card"><h2>結果：身體對應參考值</h2><div id="r1"></div></div>
+  <div class="card"><h2>結果：車架與把手</h2><div id="r2"></div></div>
+  <div class="card"><h2>結果：安裝角度檢查</h2><div id="r3"></div></div>
+</aside>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var F={
+body:[
+['inseam','跨下長','cm','80','赤腳背貼牆，將硬皮書（或水平尺）夾在兩腿間往上頂緊恥骨並保持水平，量地面到書本上緣。'],
+['torso','軀幹長','cm','52','肩峰（肩膀最外側骨突）到大轉子（髖外側最突出處，側抬腿時摸得到）的直線距離。'],
+['arm','手臂長','cm','58','手臂自然下垂，量肩峰到手腕外側骨突（橈骨莖突）。'],
+['shoulder','肩寬','cm','40','兩側肩峰之間的水平距離，可靠牆在兩側做記號再量。']],
+bike:[
+['sa','座管角度','°','73.5','查車架幾何表的 Seat Angle，常見 72–74°，不確定就用預設。'],
+['nose','座墊鼻在 BB 後方','mm','','BB 中心鉛垂線到座墊鼻頭的水平距離（鼻頭在 BB 後方為正）。留空則由座高與座管角度估算。'],
+['fr','車架 Reach','mm','','BB 中心到頭管頂端的水平距離，見車廠幾何表。'],
+['fs','車架 Stack','mm','','BB 中心到頭管頂端的垂直距離，見車廠幾何表。'],
+['stemL','龍頭長度','mm','90','龍頭夾持把手中心到轉向管中心的距離（常見 70–130mm）。'],
+['spacer','墊圈＋頭碗蓋高度','mm','20','頭管頂端到龍頭下緣的總高度。'],
+['barreach','彎把 reach','mm','80','把手中心到煞變把前端的水平距離，常見 70–85mm。柔軟度低或手小可選短 reach。']],
+angles:[
+['rot','下把平段角度','°','','手機水平儀貼在下把最底部平直段讀數，前端上翹為＋、下傾為－。'],
+['hood','煞變把上表面角度','°','','水平儀平放在煞變把握處上表面，前端抬高為＋。']]
+};
+function mk(id,arr){var h='';arr.forEach(function(a){h+='<div class="f"><label>'+a[1]+' <span class="u">'+a[2]+'</span><span class="tip" tabindex="0">i<span class="pop">'+a[4]+'</span></span></label><input id="'+a[0]+'" type="text" inputmode="decimal" placeholder="'+(a[3]||'—')+'"></div>'});
+$(id).innerHTML=h}
+mk('body',F.body);mk('bike',F.bike);mk('angles',F.angles);
+$('bike').insertAdjacentHTML('beforeend','<div class="f"><label>龍頭角度 <span class="u">°</span><span class="tip" tabindex="0">i<span class="pop">龍頭相對水平的角度，常見 −6° 或 +6°、±17°。負值為下傾。</span></span></label><select id="stemA"><option value="-6">−6°</option><option value="6">+6°</option><option value="-17">−17°</option><option value="17">+17°</option><option value="0">0°</option></select></div>');
+var SY=[
+['手掌麻（小指側）','煞變把上表面過度上翹或把手偏低，重量壓在手掌外緣。<b>下調煞變把角度至約水平</b>、墊高龍頭、加厚把帶，並常換握位。'],
+['手掌麻（拇指側）','手腕背屈過大。<b>縮短 reach</b>（換短龍頭）、降低煞變把上翹，確認落差未超過柔軟度。'],
+['手腕痛','煞變把角度或把手旋轉讓手腕被迫彎折。調整到手背與前臂接近一直線，並檢查把手寬度是否過窄。'],
+['頸肩痠痛','落差過大或 reach 過長。<b>墊高龍頭或換短龍頭</b>，騎乘中定期換握位。'],
+['下背痛','座墊過低、reach 過長或核心疲勞。先確認座高，再縮短 reach。'],
+['手往前滑','把手偏低或下傾過多，或座墊鼻上翹。<b>提高把手</b>並將座墊調回水平。'],
+['下把拉不到煞車','煞車桿 reach 過遠。調整煞變把 reach 螺絲，或前移把手位置使下把更好抓握。'],
+['膝蓋／腳趾不適','屬座墊高度與卡踏問題，與把手無直接關係：座墊過低易前膝痛、過高易後膝痛；腳趾麻先檢查卡踏是否過度前移與鞋寬。']];
+var sh='';SY.forEach(function(s,i){sh+='<label><input type="checkbox" data-i="'+i+'">'+s[0]+'</label>'});$('syms').innerHTML=sh;
+function num(i){var v=parseFloat($(i).value);return isFinite(v)?v:NaN}
+function rg(a,b,u){return Math.round(a)+' – '+Math.round(b)+(u||' mm')}
+function row(k,v){return '<div class="row"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'}
+function chip(ok,t){return '<span class="chip '+(ok?'ok':'bad')+'">'+t+'</span>'}
+function calc(){
+var inseam=num('inseam'),torso=num('torso'),arm=num('arm'),sh=num('shoulder');
+var st=+$('style').value,fx=+$('flex').value;
+var SA=isNaN(num('sa'))?73.5:num('sa'),sr=SA*Math.PI/180;
+var L=isNaN(num('stemL'))?90:num('stemL'),th=(+$('stemA').value)*Math.PI/180;
+var sp=isNaN(num('spacer'))?20:num('spacer'),br=isNaN(num('barreach'))?80:num('barreach');
+var o1='',o2='',o3='';
+var drop=[20,50,80][st]+[-20,0,15][fx];
+var recCrank=170;
+if(!isNaN(inseam)){
+ var SH=inseam*8.83;
+ recCrank=inseam<75?165:inseam<=83?170:172.5;
+ o1+=row('座墊高度（BB→座墊上緣）',Math.round(SH)+' mm');
+ o1+=row('傳統車架尺寸（座管 c-t，僅參考）',(inseam*.65).toFixed(1)+' cm');
+ o1+=row('曲柄長度參考（依跨下長）',recCrank+' mm <a class="btn btn-accent" style="margin-left:6px;padding:2px 7px;font-size:11px;" href="../gear-calc/index.html?crank='+recCrank+'&scenario=pressure">比較齒比壓力 →</a>');
+}
+if(!isNaN(torso)&&!isNaN(arm)){
+ var D=(torso+arm)*10*.49+[-15,0,15][st];
+ o1+=row('座墊鼻→把手中心 reach',rg(D-15,D+15));
+ o1+=row('座墊鼻→煞變把前端',rg(D+br-15,D+br+15));
+}
+o1+=row('座墊→把手落差（把手較低）',rg(drop-10,drop+10));
+o1+=row('目標上半身角度（握煞變把）',['50–60°','40–50°','30–40°'][st]);
+if(!isNaN(sh)){var w=Math.min(46,Math.max(36,Math.round(sh/2)*2));o1+=row('彎把寬度',w+' cm'+' <span class="u">(c-c)</span>')}
+o1+=row('建議把手規格','reach '+(fx==0?'70–75':fx==1?'75–80':'80–85')+' mm／drop '+(fx==0?'115–125':'125–130')+' mm');
+if(!o1)o1='<p class="note">在左側輸入數據。</p>';
+if(!isNaN(inseam)&&!isNaN(torso)&&!isNaN(arm)){
+ var SH2=inseam*8.83,Hs=SH2*Math.sin(sr);
+ var N=isNaN(num('nose'))?SH2*Math.cos(sr)-130:num('nose');
+ var D2=(torso+arm)*10*.49+[-15,0,15][st];
+ var sH=L*Math.cos(th),sV=L*Math.sin(th);
+ var rT=D2-N-sH,sT=Hs-drop-sV-sp;
+ o2+='<div class="sec">選車目標（以目前龍頭規格換算）</div>';
+ o2+=row('車架 Reach 目標',rg(rT-15,rT+15));
+ o2+=row('車架 Stack 目標',rg(sT-10,sT+10));
+ o2+='<div style="margin:8px 0 4px;"><a class="btn btn-accent" href="./geometry.html?rt='+Math.round(rT)+'&st='+Math.round(sT)+'">📏 帶入車架幾何比對器試算 →</a></div>';
+ try{localStorage.setItem('wbt_fit_target',JSON.stringify({rt:Math.round(rT),st:Math.round(sT),crank:recCrank,inseam:inseam,ts:Date.now()}))}catch(e){}
+ var fr=num('fr'),fs=num('fs');
+ if(!isNaN(fr)){
+  var Ln=(D2-N-fr)/Math.cos(th);
+  o2+='<div class="sec">以現有車架反推</div>'+row('所需龍頭長度',Math.round(Ln)+' mm'+chip(Ln>=70&&Ln<=130,Ln>=70&&Ln<=130?'可行':'超出 70–130'));
+  if(!isNaN(fs)){var spn=Hs-drop-fs-Ln*Math.sin(th);o2+=row('所需墊圈＋頭碗蓋高度',Math.round(spn)+' mm'+chip(spn>=10&&spn<=50,spn>=10&&spn<=50?'可行':'需調整車架尺寸'))}
+ }
+ o2+='<p class="note">估算：座墊鼻在 BB 後方約 '+Math.round(N)+' mm；公式為經驗值，請以實騎微調。選購彎把時，夾徑需與龍頭一致（25.4／31.8）。</p>';
+}else o2='<p class="note">需填跨下長、軀幹長、手臂長。</p>';
+var rot=num('rot'),hd=num('hood');
+if(!isNaN(rot))o3+=row('下把平段',rot+'°'+chip(rot>=-8&&rot<=0,rot>=-8&&rot<=0?'-8~0° 範圍':rot>0?'偏上翹':'偏下傾'));
+if(!isNaN(hd))o3+=row('煞變把上表面',hd+'°'+chip(hd>=0&&hd<=10,hd>=0&&hd<=10?'0~+10° 範圍':hd>10?'偏上翹':'偏下傾'));
+if(!o3)o3='<p class="note">填入角度即時檢查。目標：下把 −8~0°，煞變把 0~+10°。</p>';
+$('r1').innerHTML=o1;$('r2').innerHTML=o2;$('r3').innerHTML=o3;
+var ids=['inseam','torso','arm','shoulder','sa','nose','fr','fs','stemL','spacer','barreach','rot','hood','stemA','style','flex'],s={};
+ids.forEach(function(i){s[i]=$(i).value});try{localStorage.setItem('dbfit',JSON.stringify(s))}catch(e){}
+}
+function sym(){var h='';document.querySelectorAll('#syms input:checked').forEach(function(c){var s=SY[+c.dataset.i];h+='<li><b>'+s[0]+'：</b>'+s[1]+'</li>'});
+$('symOut').innerHTML=h?'<ul>'+h+'</ul>':''}
+try{var sv=JSON.parse(localStorage.getItem('dbfit')||'{}');for(var k in sv){if($(k))$(k).value=sv[k]}}catch(e){}
+document.addEventListener('input',function(e){if(e.target.closest('.app'))calc()});
+$('syms').addEventListener('change',sym);
+calc();sym();
+/* tooltips */
+function place(t){var p=t.querySelector('.pop');p.style.left='-8px';var r=p.getBoundingClientRect();if(r.right>innerWidth-8)p.style.left=(-8-(r.right-innerWidth+8))+'px'}
+document.querySelectorAll('.tip').forEach(function(t){
+ function on(){document.querySelectorAll('.tip.show').forEach(function(x){x.classList.remove('show')});t.classList.add('show');place(t)}
+ function off(){t.classList.remove('show')}
+ t.addEventListener('mouseenter',on);t.addEventListener('mouseleave',off);t.addEventListener('focus',on);t.addEventListener('blur',off);
+ t.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();t.classList.contains('show')?off():on()});
+});
+document.addEventListener('click',function(){document.querySelectorAll('.tip.show').forEach(function(x){x.classList.remove('show')})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.tip.show').forEach(function(x){x.classList.remove('show')})});
+/* theme */
+var root=document.documentElement;
+try{var th0=localStorage.getItem('dbfit-theme')||'dark';root.setAttribute('data-theme',th0)}catch(e){root.setAttribute('data-theme','dark')}
+$('theme').addEventListener('click',function(){var c=root.getAttribute('data-theme');var d=c==='dark'||(!c&&matchMedia('(prefers-color-scheme: dark)').matches);var n=d?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('dbfit-theme',n)}catch(e){}});
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fit 心法：平把與彎把 ｜ web-bike-toolkit</title>
+<meta name="claude:search" content="Interactive bike fitting principles guide for flat-bar and drop-bar road bikes. Switch between handlebar types, follow a checklist with progress, pick a symptom to see likely causes and fixes, and read concise rules for saddle, handlebar, brake lever and cleat setup, collected from Taiwanese cycling forums and fitting articles.">
+<style>
+/* __WBT_THEME_CSS__ */
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--ink:#10233F;--soft:#48566C;--faint:#7B8798;--paper:#EEF2EF;--panel:#E2E9E4;--panel2:#D7E0DA;--line:#C1CCC4;--blue:#2A5FA5;--bsoft:#DCE7F3;--warn:#B8451B;--wsoft:#F4E0D6;--good:#3B7A4C;--gsoft:#DDEBDF;
+--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--paper)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f8fafc;--soft:#94a3b8;--faint:#64748b;--paper:#0b0f17;--panel:#141b26;--panel2:#192231;--line:#2b394f;--blue:#38bdf8;--bsoft:#17293a;--warn:#fb923c;--wsoft:#392318;--good:#34d399;--gsoft:#132b24}}
+:root[data-theme="dark"]{--ink:#f8fafc;--soft:#94a3b8;--faint:#64748b;--paper:#0b0f17;--panel:#141b26;--panel2:#192231;--line:#2b394f;--blue:#38bdf8;--bsoft:#17293a;--warn:#fb923c;--wsoft:#392318;--good:#34d399;--gsoft:#132b24}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.8 var(--sans);-webkit-font-smoothing:antialiased}
+body[data-v="d"] .vf,body[data-v="f"] .vd{display:none}
+.bar{position:sticky;top:52px;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 20px}
+.bar-in{max-width:820px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.bar b{font-weight:900}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{appearance:none;border:0;background:var(--panel);color:var(--soft);padding:6px 14px;font:13px var(--sans);cursor:pointer}
+.seg button.on{background:var(--blue);color:var(--paper);font-weight:700}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--soft);border-radius:6px;padding:6px 10px;font:12px var(--mono);cursor:pointer;text-decoration:none}
+main{max-width:820px;margin:0 auto;padding:30px 20px 70px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 10px;font-weight:900;letter-spacing:-.01em}
+.lead{color:var(--soft);margin:0 0 20px}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+details{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:12px}
+summary{cursor:pointer;padding:13px 16px;font-weight:700;list-style:none;display:flex;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary .n{font:700 12px var(--mono);color:var(--blue);border:1px solid var(--line);border-radius:4px;padding:0 6px}
+summary::after{content:"＋";margin-left:auto;color:var(--faint);font-family:var(--mono)}
+details[open] summary::after{content:"－"}
+.body{padding:2px 18px 16px;border-top:1px solid var(--line)}
+.body h4{margin:16px 0 4px;font-size:14px;color:var(--blue);font-family:var(--mono)}
+ul{margin:4px 0 8px;padding-left:20px}li{margin-bottom:5px}
+.rule{display:grid;grid-template-columns:28px 1fr;gap:8px;margin:10px 0}
+.rule i{font:700 12px/22px var(--mono);color:var(--blue);background:var(--bsoft);border-radius:50%;width:24px;height:24px;text-align:center;font-style:normal}
+.call{border-left:3px solid var(--warn);background:var(--wsoft);border-radius:5px;padding:9px 13px;font-size:13.5px;color:var(--soft);margin:12px 0}
+.call.ok{border-color:var(--good);background:var(--gsoft)}
+.tool{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:12px 14px;margin:12px 0}
+select,input[type=text]{font:14px var(--mono);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:6px 9px;max-width:100%}
+.prog{height:6px;background:var(--panel2);border-radius:3px;margin:6px 0 10px;overflow:hidden}.prog>div{height:100%;background:var(--blue);width:0;transition:width .2s}
+.chk{display:flex;gap:9px;align-items:flex-start;padding:5px 0;cursor:pointer}.chk input{margin-top:6px;accent-color:var(--blue)}
+.chk.done span{color:var(--faint);text-decoration:line-through}
+.res{font-size:14px}.res b{color:var(--ink)}.res p{margin:6px 0}.k{font:700 12px var(--mono);color:var(--blue)}
+.tip{position:relative;display:inline-flex;width:15px;height:15px;border:1px solid var(--blue);border-radius:50%;color:var(--blue);font:700 9px/13px var(--mono);justify-content:center;cursor:help;vertical-align:middle;outline:none}
+.tip .p{display:none;position:absolute;z-index:15;top:20px;left:-8px;width:min(250px,76vw);padding:9px 11px;background:var(--ink);color:var(--paper);border-radius:6px;font:400 12.5px/1.6 var(--sans);text-align:left}
+.tip.show .p{display:block}
+.src{font-size:13px;color:var(--soft)}.src a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body data-v="d">
+<!-- __WBT_NAV__ -->
+<div class="bar"><div class="bar-in">
+  <b>Fit 心法</b>
+  <div class="seg" id="seg"><button data-v="f" type="button">平把</button><button data-v="d" type="button" class="on">彎把</button></div>
+  <button class="btn" id="theme" type="button">🌓</button>
+</div></div>
+<main>
+<h1>Fit 心法<span class="vf">・平把公路車</span><span class="vd">・彎把公路車</span></h1>
+<p class="lead">要數據請用計算機，要判斷邏輯看這一頁。上方切換平把／彎把，內容會跟著改變。</p>
+<div class="links"><a class="btn" href="./index.html">→ 彎把 Fit 計算機</a><a class="btn" href="./geometry.html">→ 車架幾何圖鑑</a></div>
+
+<details open><summary><span class="n">01</span>十條心法</summary><div class="body">
+<div class="rule"><i>1</i><div><b>Fit 為了三件事：</b>選對零件、避免運動傷害、提高輸出。不是追求某個「標準數字」，而是調到你能長時間舒服且有力。</div></div>
+<div class="rule"><i>2</i><div><b>公式只是起點。</b>不同公式網站算出的數值常有出入，取區間或中間值，再用實騎驗證。</div></div>
+<div class="rule"><i>3</i><div><b>由下而上：</b>卡踏 → 座墊高度 → 座墊前後 → 座墊角度 → 把手。上面的設定會被下面的改變牽動。</div></div>
+<div class="rule"><i>4</i><div><b>一次只改一個變數，</b>改完騎 2–3 次再判斷。同時改兩個就無法知道哪個有效。</div></div>
+<div class="rule"><i>5</i><div><b>重量分配：</b>有網友形容理想狀態是腳承擔大部分、座墊與把手各占小部分。雙手若在「撐」身體，通常是座墊前傾、把手太低或 reach 太長。</div></div>
+<div class="rule"><i>6</i><div><b>座墊水平優先。</b>座墊前傾會把體重推到手上，造成手麻、虎口痛，除非有明確原因，先回到水平。</div></div>
+<div class="rule"><i>7</i><div><b>座墊太低是最常見錯誤，</b>常來自「腳要踩得到地」的心理。</div></div>
+<div class="rule"><i>8</i><div><b>前後調整會連動高度：</b>座墊前移 1cm，等效座高約增加 2–3mm，調完要重新確認高度。</div></div>
+<div class="rule"><i>9</i><div><b>動態比靜態準。</b>在訓練台踩 15–20 分鐘、側面與背面錄影，比站著量更接近真實。</div></div>
+<div class="rule"><i>10</i><div><b>身體會變。</b>柔軟度、肌力、體重改變後，最佳設定也會變，定期回測並記錄。</div></div>
+<div class="call">不適持續超過 1–2 週、麻木範圍擴大或肌力下降，請先就醫，不要只靠調整。</div>
+</div></details>
+
+<details open><summary><span class="n">02</span>調整順序清單（可勾選）</summary><div class="body">
+<div class="prog"><div id="pg"></div></div><div id="pgt" class="k"></div>
+<div id="steps"></div>
+</div></details>
+
+<details open><summary><span class="n">03</span>症狀診斷</summary><div class="body">
+<div class="tool"><select id="sym"></select><div class="res" id="symo"></div></div>
+</div></details>
+
+<details><summary><span class="n">04</span>座墊：高度、前後、角度</summary><div class="body">
+<h4>高度</h4><ul>
+<li>起點：跨下長 × 0.883；再以膝角（踏板最低點約 25–35°）驗證。</li>
+<li>過低：膝前痛、股四頭肌易累。過高：臀部左右搖擺、膝後與大腿後側緊繃。</li></ul>
+<h4>前後 <span class="tip" tabindex="0">i<span class="p">KOPS：曲柄水平時，膝蓋骨前緣（脛骨粗隆）的鉛垂線通過踏板軸心。現代觀點視為起點而非標準；往後偏穩定舒適，往前偏積極。</span></span></h4><ul>
+<li>以 KOPS 為起點，依用途前後微調約 1–2cm。</li></ul>
+<div class="tool"><b>前後移動換算等效座高</b><br>座墊前移（後移填負值）<input type="text" id="sb" inputmode="decimal" placeholder="mm" style="width:90px"> mm → 等效座高約 <span class="k" id="sbo">—</span></div>
+<h4>角度</h4><ul><li>先水平。會陰壓迫可先試鼻端略下傾 0.5–1.5°；若因此往前滑，改善坐姿與把手高度而不是加大下傾。</li></ul>
+</div></details>
+
+<details><summary><span class="n">05</span>把手與煞變把</summary><div class="body">
+<div class="vf">
+<h4>平把</h4><ul>
+<li>目標是手腕接近中立：把手旋轉（sweep 向後的角度）讓手背與前臂近一直線。</li>
+<li>Reach 以「座墊鼻到握把」衡量，過長會壓手與肩頸；縮短龍頭或墊高。</li>
+<li>握把形狀要符合手掌，必要時加 bar end 以增加握位。</li></ul>
+</div>
+<div class="vd">
+<h4>彎把：把手旋轉</h4><ul>
+<li>下把平段約水平或略下傾（前端稍低），以手機水平儀確認。</li>
+<li>前端上翹會讓手腕背屈；過度下傾會讓手滑向前、壓手掌。</li></ul>
+<h4>彎把：煞變把</h4><ul>
+<li>煞變把上表面約水平到略上翹，使手腕接近中立。</li>
+<li>位置沿把手前後移動，常見檢查法：把直尺沿下把平段向前延伸，約通過煞車桿尖端附近。</li>
+<li>煞車桿 reach 太遠時，先調桿 reach 螺絲，不要靠改變把手高度補救。</li>
+<li>調整後把帶重新纏繞，線材長度也要確認。</li></ul>
+<h4>彎把：把手規格</h4><ul>
+<li>寬度約等於肩寬（c-c）；reach 與 drop 依柔軟度選：柔軟度低選短 reach、淺 drop。</li>
+<li>夾徑必須與龍頭一致（常見 25.4／31.8）。</li></ul>
+</div>
+<h4>Reach 與落差：判斷順序</h4><ul>
+<li>先看症狀：頸肩痠、手麻 → reach 過長或把手過低；下背痛、座墊滑動 → 同樣先排除 reach 與座高。</li>
+<li>再用龍頭長度與角度微調（長度改 reach，角度與墊圈改 stack），計算見計算機。</li>
+<li>買新車時用 Stack／Reach 比對廠商幾何表，成車能調整的幅度有限，車架太大或太小很難靠龍頭彌補。</li></ul>
+</div></details>
+
+<details><summary><span class="n">06</span>卡踏與腳</summary><div class="body"><ul>
+<li>前後：卡踏中心約對齊第一蹠骨頭，長途可略偏後。</li>
+<li>左右與 float：依腳掌自然角度，不要為了對稱強行鎖死。</li>
+<li>腳趾麻：先檢查卡踏是否過前、鞋寬是否合腳、鞋帶／旋鈕是否過緊。</li>
+<li>每次只移動 2–3mm，改前先在鞋底描線記錄原位。</li></ul>
+</div></details>
+
+<details><summary><span class="n">07</span>常見迷思</summary><div class="body"><ul>
+<li><b>越趴越快：</b>只有在柔軟度與核心足以維持時才成立，否則換來的是疼痛與出力下降。</li>
+<li><b>KOPS 是金科玉律：</b>它是起點，不是答案。</li>
+<li><b>一個數字就能定案：</b>不同公式結果不同，實務是取範圍後實測。</li>
+<li><b>頭痛醫頭：</b>手麻不一定是手的問題，常源自座墊角度或 reach，要追到源頭。</li>
+<li><b>Fit 一次就好：</b>身體與騎乘目標改變就該回測。</li></ul>
+</div></details>
+
+<details><summary><span class="n">08</span>資料來源</summary><div class="body src">
+<p>整理自台灣車友論壇與 Fit 文章，已改寫，非原文轉載。指定的 Mobile01 文章（t=1089553）連結在我這邊被導向網站地圖，無法讀取內容，所以未納入該文的具體說法，請你自行對照。</p>
+<ul>
+<li><a href="https://ctyeh.com/articles/83">座管高度與前移量的調整</a>（等效高度、Holmes／KOPS 觀點）</li>
+<li><a href="https://ctyeh.com/articles/1713?lang=zh">LeMond 公式、膝角與座墊角度</a></li>
+<li><a href="https://www.mobile01.com/topicdetail.php?f=316&t=1731103&p=10">Mobile01：BIKE FITTING 從角度還是長度切入</a>（網友描述的量測、公式、實測微調流程）</li>
+<li><a href="https://www.mobile01.com/topicdetail.php?f=316&t=995342">Mobile01：FITTING 心得分享</a>（重量分配概念）</li>
+<li><a href="https://www.mobile01.com/topicdetail.php?f=268&t=827140">Mobile01：公路車 FITTING 求救</a>（座墊水平與虎口痛、公式結果不一致）</li>
+</ul></div></details>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+var ST=[['記錄現況：拍照＋座高、前後、把手高度、reach'],['量身體：跨下長、軀幹、手臂、肩寬'],['設定卡踏位置（先定踏點）'],['座墊高度：公式起點＋膝角驗證'],['座墊前後：KOPS 起點，之後重新確認高度'],['座墊角度回到水平'],
+['平把：握把旋轉、reach 與龍頭、墊圈高度','f'],['彎把：把手旋轉、煞變把角度與位置、龍頭與墊圈','d'],['訓練台踩 15–20 分鐘，側面與背面錄影'],['每次只改一項，騎 2–3 次再評估並記錄']];
+var SY=[
+['手掌麻／虎口痛','體重壓在手上、手腕背屈、座墊前傾','墊高或縮短龍頭；轉把手讓手腕近中立；加 bar end 換握位','煞變把上表面約水平；座墊回水平；縮短 reach 或墊高；常換握位（上把／煞變把／下把）'],
+['頸肩痠痛','reach 過長或把手過低，需長時間仰頭','縮短龍頭、墊高','降低落差（墊高）、縮短龍頭；柔軟度低時選淺 drop 把手'],
+['下背痛','座墊過低、reach 過長、核心疲勞','先檢查座高再縮短 reach','同左，並確認把手落差沒有超過柔軟度'],
+['會陰麻痛／坐骨痛','座墊角度或寬度不合、座高過高、骨盆被迫前傾','座墊水平或略下傾；換合適寬度；檢查座高','同左；若落差太大，骨盆前傾加重壓迫，先提高把手'],
+['手往前滑','把手過低、座墊鼻上翹或下傾過多','提高把手；座墊回水平','提高把手；下把角度不要過度下傾；座墊回水平'],
+['膝蓋前側痛','座墊過低、卡踏過前','提高座墊、卡踏後移','同左'],
+['膝蓋後側／大腿後側緊','座墊過高','降低座墊','同左'],
+['膝蓋內／外側痛','卡踏左右位置、float、座墊前後','調卡踏左右；檢查座墊前後','同左'],
+['腳趾麻','卡踏過前、鞋窄、鞋帶過緊','卡踏後移、換合腳鞋、放鬆鞋帶','同左']];
+var v='d';try{v=localStorage.getItem('fp-v')||'d'}catch(e){}
+function setV(x){v=x;document.body.setAttribute('data-v',x);document.querySelectorAll('#seg button').forEach(function(b){b.classList.toggle('on',b.dataset.v===x)});try{localStorage.setItem('fp-v',x)}catch(e){}buildSteps();showSym()}
+document.querySelectorAll('#seg button').forEach(function(b){b.onclick=function(){setV(b.dataset.v)}});
+var done={};try{done=JSON.parse(localStorage.getItem('fp-done')||'{}')}catch(e){}
+function buildSteps(){var h='',t=0,d=0;ST.forEach(function(s,i){if(s[1]&&s[1]!==v)return;t++;var c=!!done[s[0]];if(c)d++;h+='<label class="chk'+(c?' done':'')+'"><input type="checkbox" data-k="'+s[0]+'"'+(c?' checked':'')+'><span>'+s[0]+'</span></label>'});
+$('steps').innerHTML=h;$('pg').style.width=(t?d/t*100:0)+'%';$('pgt').textContent=d+' / '+t+' 完成'}
+$('steps').onchange=function(e){done[e.target.dataset.k]=e.target.checked;try{localStorage.setItem('fp-done',JSON.stringify(done))}catch(x){}buildSteps()};
+var sh='<option value="">選擇你的症狀…</option>';SY.forEach(function(s,i){sh+='<option value="'+i+'">'+s[0]+'</option>'});$('sym').innerHTML=sh;
+function showSym(){var i=$('sym').value;if(i===''){$('symo').innerHTML='';return}var s=SY[+i];$('symo').innerHTML='<p><span class="k">可能原因</span><br>'+s[1]+'</p><p><span class="k">'+(v==='f'?'平把':'彎把')+'調整</span><br><b>'+(v==='f'?s[2]:s[3])+'</b></p><p class="src">持續不適請先就醫，再回來微調。</p>'}
+$('sym').onchange=showSym;
+$('sb').oninput=function(){var n=parseFloat($('sb').value);$('sbo').textContent=isFinite(n)?(n>=0?'+':'')+(n*.25).toFixed(1)+' mm（約 2–3mm／cm）':'—'};
+document.querySelectorAll('.tip').forEach(function(t){function on(){t.classList.add('show');var p=t.querySelector('.p');p.style.left='-8px';var r=p.getBoundingClientRect();if(r.right>innerWidth-8)p.style.left=(-8-(r.right-innerWidth+8))+'px'}function off(){t.classList.remove('show')}
+t.onmouseenter=on;t.onmouseleave=off;t.onfocus=on;t.onblur=off;t.onclick=function(e){e.preventDefault();t.classList.contains('show')?off():on()}});
+var root=document.documentElement;try{var q=localStorage.getItem('fp-th')||'dark';root.setAttribute('data-theme',q)}catch(e){root.setAttribute('data-theme','dark')}
+$('theme').onclick=function(){var c=root.getAttribute('data-theme');var d=c==='dark'||(!c&&matchMedia('(prefers-color-scheme: dark)').matches);var n=d?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('fp-th',n)}catch(e){}};
+setV(v);
+</script>
+</body>
+</html>

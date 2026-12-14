@@ -5,6 +5,138 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>台灣市場折疊自行車 109 大車系平台全景指南 ｜ Taiwan Folding Bike Platform Guide</title>
     <style>
+/* web-bike-toolkit Shared Design System & Top Navigation Shell */
+:root {
+    --wbt-bg-base: #0b0f17;
+    --wbt-bg-surface: #141b26;
+    --wbt-bg-card: #192231;
+    --wbt-bg-card-hover: #222e42;
+    --wbt-border: #2b394f;
+    --wbt-accent: #3b82f6;
+    --wbt-accent-cyan: #38bdf8;
+    --wbt-accent-emerald: #10b981;
+    --wbt-accent-amber: #f59e0b;
+    --wbt-accent-purple: #a855f7;
+    --wbt-text-primary: #f8fafc;
+    --wbt-text-secondary: #94a3b8;
+    --wbt-text-muted: #64748b;
+    --wbt-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --wbt-font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+
+.wbt-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 950;
+    background: rgba(11, 15, 23, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--wbt-border);
+    font-family: var(--wbt-font-sans);
+    padding: 0 16px;
+}
+
+.wbt-topbar-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 6px 0;
+}
+
+.wbt-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--wbt-text-primary);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 14.5px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+.wbt-brand-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--wbt-accent-cyan);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 999px;
+    padding: 1px 8px;
+}
+
+.wbt-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.wbt-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    color: var(--wbt-text-secondary);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.wbt-nav-link:hover {
+    color: var(--wbt-text-primary);
+    background: var(--wbt-bg-card);
+    border-color: var(--wbt-border);
+}
+
+.wbt-nav-link.active {
+    color: #fff;
+    background: rgba(59, 130, 246, 0.18);
+    border-color: rgba(59, 130, 246, 0.55);
+}
+
+.wbt-nav-divider {
+    width: 1px;
+    height: 16px;
+    background: var(--wbt-border);
+    margin: 0 2px;
+}
+
+@media (max-width: 768px) {
+    .wbt-topbar {
+        padding: 0 10px;
+    }
+    .wbt-topbar-inner {
+        gap: 6px;
+    }
+    .wbt-brand-badge {
+        display: none;
+    }
+    .wbt-nav-links {
+        width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+    }
+    .wbt-nav-links::-webkit-scrollbar {
+        display: none;
+    }
+    .wbt-nav-link {
+        font-size: 12px;
+        padding: 4px 9px;
+    }
+}
+
         :root {
             --bg-base: #0b0f17;
             --bg-surface: #141b26;
@@ -1572,6 +1704,24 @@
     </style>
 </head>
 <body>
+<nav class="wbt-topbar" aria-label="單車服務工具全站導覽">
+    <div class="wbt-topbar-inner">
+        <a class="wbt-brand" href="../index.html">
+            <span>🚲 單車服務工具</span>
+            <span class="wbt-brand-badge">web-bike-toolkit</span>
+        </a>
+        <div class="wbt-nav-links">
+            <a class="wbt-nav-link " href="../index.html">🏠 總覽</a>
+            <a class="wbt-nav-link active" href="../folding-guide/index.html">📦 折疊車指南</a>
+            <a class="wbt-nav-link " href="../gear-calc/index.html">⚙️ 齒比幾何分析</a>
+            <span class="wbt-nav-divider" aria-hidden="true"></span>
+            <a class="wbt-nav-link " href="../fitting/index.html">📐 Fit 計算機</a>
+            <a class="wbt-nav-link " href="../fitting/principles.html">🧭 Fit 心法</a>
+            <a class="wbt-nav-link " href="../fitting/geometry.html">📏 車架幾何</a>
+        </div>
+    </div>
+</nav>
+
 
 <div class="app-container">
     
@@ -2118,6 +2268,11 @@
             <!-- Calculation Output Gantt -->
             <div id="gearChartOutput" style="background:#0f172a; border:1px solid var(--border-color); border-radius:8px; padding:16px; max-height:480px; overflow-y:auto;">
                 <!-- Filled dynamically -->
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+                <button class="hero-quick-btn accent-emerald" onclick="openInProGearCalc()">
+                    🚀 帶入進階齒比幾何分析器對比（支援多盤／換檔路徑） →
+                </button>
             </div>
         </div>
     </div>
@@ -2717,9 +2872,14 @@
                 <div class="drawer-section-body">${item.buyingTraps}</div>
             </div>
 
-            <button class="hero-quick-btn" style="width:100%; justify-content:center; margin-top:10px;" onclick="openShopForBrand('${item.brand}')">
-                🏪 尋找全台 ${item.brand} 專業改裝/保養名店 ↗
-            </button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                <button class="hero-quick-btn" style="flex:1; min-width:200px; justify-content:center;" onclick="openShopForBrand('${item.brand}')">
+                    🏪 尋找全台 ${item.brand} 專業改裝/保養名店 ↗
+                </button>
+                <button class="hero-quick-btn accent-emerald" style="flex:1; min-width:200px; justify-content:center;" onclick="openProGearForSeries('${item.id}')">
+                    ⚙️ 帶入進階齒比幾何分析器試算 →
+                </button>
+            </div>
         `;
 
         drawer.setAttribute("data-hydrated", "true");
@@ -3746,6 +3906,52 @@
                 `).join("")}
             </div>
         `;
+    }
+
+    function openInProGearCalc() {
+        const wKey = document.getElementById("calcWheel").value;
+        const hKey = document.getElementById("calcHub").value;
+        const chainring = document.getElementById("calcChainring").value;
+        const cadence = document.getElementById("calcCadence").value;
+        const cassetteStr = document.getElementById("calcCassette").value;
+        const wSpec = WHEEL_SPECS[wKey] || WHEEL_SPECS["16_349"];
+        const cogs = cassetteStr.split(/[,，\s\-]+/).map(x => parseInt(x.trim(), 10)).filter(x => !isNaN(x) && x > 0);
+        const params = new URLSearchParams({
+            name: wSpec.name.split(" ")[0] + " 折疊車配置",
+            rings: String(chainring),
+            cogs: (cogs.length ? cogs : [12, 16]).join("-"),
+            circ: String(wSpec.circ),
+            hub: hKey,
+            rpm: String(cadence)
+        });
+        window.location.href = "../gear-calc/index.html?" + params.toString();
+    }
+
+    function openProGearForSeries(id) {
+        const item = SERIES_DATA.find(x => x.id === id);
+        if (!item) return;
+        const ws = (item.wheelSize || "").toLowerCase();
+        let circ = 1490;
+        if (ws.includes("8\"") || ws.includes("137")) circ = 645;
+        else if (ws.includes("14")) circ = 1020;
+        else if (ws.includes("305")) circ = 1190;
+        else if (ws.includes("349")) circ = 1300;
+        else if (ws.includes("355") || ws.includes("18")) circ = 1345;
+        else if (ws.includes("451")) circ = 1545;
+        else if (ws.includes("406") || ws.includes("20")) circ = 1490;
+        else if (ws.includes("520") || ws.includes("24")) circ = 1755;
+        else if (ws.includes("26")) circ = 2070;
+        else if (ws.includes("700")) circ = 2105;
+
+        const isBrompton = (item.brand || "").toLowerCase().includes("brompton");
+        const params = new URLSearchParams({
+            name: `${item.brand} ${item.id}`,
+            rings: isBrompton ? "50" : "53/39",
+            cogs: isBrompton ? "12-16" : "11-12-13-15-17-19-21-24-28",
+            circ: String(circ),
+            hub: isBrompton ? "bwr" : "none"
+        });
+        window.location.href = "../gear-calc/index.html?" + params.toString();
     }
 
     // Trunk Fit Simulator

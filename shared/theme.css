@@ -1,0 +1,131 @@
+/* web-bike-toolkit Shared Design System & Top Navigation Shell */
+:root {
+    --wbt-bg-base: #0b0f17;
+    --wbt-bg-surface: #141b26;
+    --wbt-bg-card: #192231;
+    --wbt-bg-card-hover: #222e42;
+    --wbt-border: #2b394f;
+    --wbt-accent: #3b82f6;
+    --wbt-accent-cyan: #38bdf8;
+    --wbt-accent-emerald: #10b981;
+    --wbt-accent-amber: #f59e0b;
+    --wbt-accent-purple: #a855f7;
+    --wbt-text-primary: #f8fafc;
+    --wbt-text-secondary: #94a3b8;
+    --wbt-text-muted: #64748b;
+    --wbt-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --wbt-font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+
+.wbt-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 950;
+    background: rgba(11, 15, 23, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--wbt-border);
+    font-family: var(--wbt-font-sans);
+    padding: 0 16px;
+}
+
+.wbt-topbar-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 6px 0;
+}
+
+.wbt-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--wbt-text-primary);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 14.5px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+.wbt-brand-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--wbt-accent-cyan);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 999px;
+    padding: 1px 8px;
+}
+
+.wbt-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.wbt-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    color: var(--wbt-text-secondary);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.wbt-nav-link:hover {
+    color: var(--wbt-text-primary);
+    background: var(--wbt-bg-card);
+    border-color: var(--wbt-border);
+}
+
+.wbt-nav-link.active {
+    color: #fff;
+    background: rgba(59, 130, 246, 0.18);
+    border-color: rgba(59, 130, 246, 0.55);
+}
+
+.wbt-nav-divider {
+    width: 1px;
+    height: 16px;
+    background: var(--wbt-border);
+    margin: 0 2px;
+}
+
+@media (max-width: 768px) {
+    .wbt-topbar {
+        padding: 0 10px;
+    }
+    .wbt-topbar-inner {
+        gap: 6px;
+    }
+    .wbt-brand-badge {
+        display: none;
+    }
+    .wbt-nav-links {
+        width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+    }
+    .wbt-nav-links::-webkit-scrollbar {
+        display: none;
+    }
+    .wbt-nav-link {
+        font-size: 12px;
+        padding: 4px 9px;
+    }
+}

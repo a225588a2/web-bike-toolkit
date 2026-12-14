@@ -3,41 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>單車變速系統多維度幾何分析工具 (Pro 滑動卡片版)</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>單車變速系統多維度幾何分析工具 ｜ web-bike-toolkit</title>
+    <script src="../assets/vendor/chart.umd.min.js"></script>
+    <script src="../shared/bike_specs.js"></script>
     <style>
+/* __WBT_THEME_CSS__ */
         :root {
-            --bg-color: #121212;
-            --panel-bg: #1e1e1e;
-            --text-color: #e0e0e0;
-            --border-color: #333;
+            --bg-color: #0b0f17;
+            --panel-bg: #141b26;
+            --input-bg: #192231;
+            --text-color: #f8fafc;
+            --border-color: #2b394f;
             --c1-color: #ff6b6b;
             --c2-color: #4ecdc4;
             --c3-color: #ffe66d;
-            --global-color: #9b59b6;
-            --warn-color: #ff9800;
+            --global-color: #3b82f6;
+            --warn-color: #f59e0b;
         }
         * { box-sizing: border-box; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang TC", "Microsoft JhengHei", sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
             margin: 0;
-            padding: 15px;
+            padding: 0;
             display: flex;
             flex-direction: column;
             height: 100vh;
             height: 100dvh;
-            box-sizing: border-box;
             overflow: hidden;
         }
-        h1 {
-            text-align: center;
-            margin-top: 0;
-            font-size: 1.3rem;
-            color: #fff;
-            padding-bottom: 5px;
+        .gear-app-shell {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+            padding: 12px 15px;
+        }
+        .gear-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
             margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: #fff;
+        }
+        .external-param-badge {
+            display: none;
+            font-size: 0.78rem;
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            border-radius: 999px;
+            padding: 3px 10px;
         }
         .container {
             display: flex;
@@ -98,8 +121,8 @@
         .form-group label { display: block; font-size: 0.8rem; margin-bottom: 4px; color: #aaa; }
         .form-group input, .form-group select {
             width: 100%;
-            background-color: #2a2a2a;
-            border: 1px solid #444;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
             color: #fff;
             padding: 6px;
             border-radius: 4px;
@@ -346,7 +369,7 @@
         .jump-empty-hint { color: #888; text-align: center; padding: 40px 10px; }
 
         @media (max-width: 768px) {
-            body { padding: 10px; }
+            .gear-app-shell { padding: 8px 10px; }
             .container { flex-direction: column; gap: 10px; }
             .main-content { flex: 1 1 65%; min-height: 0; padding: 10px; }
             .sidebar {
@@ -386,8 +409,12 @@
     </style>
 </head>
 <body>
-
-    <h1>單車變速系統多維度幾何分析工具</h1>
+<!-- __WBT_NAV__ -->
+<div class="gear-app-shell">
+    <div class="gear-header-row">
+        <h1>⚙️ 單車變速系統多維度幾何分析工具</h1>
+        <span id="externalParamBadge" class="external-param-badge"></span>
+    </div>
 
     <div class="container">
         <div class="main-content">
@@ -473,9 +500,15 @@
                         <input type="number" id="tireCirc1" value="2105" onchange="onTireCircManualChange(1)">
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>交叉鏈禁區（每側禁用幾個最外側飛輪檔，0=關閉）</label>
-                    <input type="number" id="crossBan1" value="1" min="0" step="1">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label>內變速花鼓</label>
+                        <select id="hub1" onchange="updateChart()"></select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>交叉鏈禁區（每側禁用檔數，0=關）</label>
+                        <input type="number" id="crossBan1" value="1" min="0" step="1">
+                    </div>
                 </div>
             </div>
 
@@ -509,9 +542,15 @@
                         <input type="number" id="tireCirc2" value="2105" onchange="onTireCircManualChange(2)">
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>交叉鏈禁區（每側禁用幾個最外側飛輪檔，0=關閉）</label>
-                    <input type="number" id="crossBan2" value="1" min="0" step="1">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label>內變速花鼓</label>
+                        <select id="hub2" onchange="updateChart()"></select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>交叉鏈禁區（每側禁用檔數，0=關）</label>
+                        <input type="number" id="crossBan2" value="1" min="0" step="1">
+                    </div>
                 </div>
             </div>
 
@@ -545,9 +584,15 @@
                         <input type="number" id="tireCirc3" value="2105" onchange="onTireCircManualChange(3)">
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>交叉鏈禁區（單盤請填 0）</label>
-                    <input type="number" id="crossBan3" value="0" min="0" step="1">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label>內變速花鼓</label>
+                        <select id="hub3" onchange="updateChart()"></select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>交叉鏈禁區（單盤請填 0）</label>
+                        <input type="number" id="crossBan3" value="0" min="0" step="1">
+                    </div>
                 </div>
             </div>
 
@@ -587,6 +632,7 @@
             </div>
         </div>
     </div>
+</div>
 
     <script>
         let myChart = null;
@@ -610,30 +656,57 @@
 
         // 常見輪徑規格（周長 mm），依 ETRTO/業界慣用對照表取值。
         // 選了某個規格後自動帶入對應的周長(mm)，使用者仍可在「周長(mm)」欄位自行覆寫（視為自訂）。
-        const WHEEL_PRESETS = [
-            { value: '2105', label: '700×25C（公路車常見）' },
-            { value: '2096', label: '700×23C' },
-            { value: '2136', label: '700×28C' },
-            { value: '2148', label: '650B / 27.5"×2.1' },
-            { value: '2050', label: '26"×1.95' },
-            { value: '2070', label: '26"×2.125' },
-            { value: '1565', label: '20"×1-1/4（ISO451，小徑/摺疊競賽）' },
-            { value: '1515', label: '20"×1.75（ISO406，小徑/BMX常見）' },
+        const WHEEL_PRESETS = (window.WBT && window.WBT.WHEEL_PRESETS) || [
+            { value: '2105', label: '700×25C（公路車常見 / 2105mm）' },
+            { value: '2096', label: '700×23C（2096mm）' },
+            { value: '2136', label: '700×28C（2136mm）' },
+            { value: '2148', label: '650B / 27.5"×2.1（2148mm）' },
+            { value: '2050', label: '26"×1.95（2050mm）' },
+            { value: '2070', label: '26"×2.125（2070mm）' },
+            { value: '1755', label: '24" 520（MR4跑車 / 1755mm）' },
+            { value: '1545', label: '20" 451（Verge/跑格 / 1545mm）' },
+            { value: '1565', label: '20"×1-1/4（ISO451 / 1565mm）' },
+            { value: '1490', label: '20" 406（大行/Tern標準 / 1490mm）' },
+            { value: '1515', label: '20"×1.75（ISO406 / 1515mm）' },
+            { value: '1345', label: '18" 355（鳥車/IVE / 1345mm）' },
+            { value: '1300', label: '16" 349（小布/Mint / 1300mm）' },
+            { value: '1190', label: '16" 305（小16 / 1190mm）' },
+            { value: '1020', label: '14" 極小徑（K3/Freedom / 1020mm）' },
+            { value: '645', label: '8" 微型（CarryMe / 645mm）' },
             { value: 'custom', label: '自訂（手動輸入周長）' }
         ];
+
+        const INTERNAL_HUBS = (window.WBT && window.WBT.INTERNAL_HUBS) || {
+            none: { name: '無內變速 (1.00)', ratios: [1.0] },
+            bwr: { name: 'Brompton BWR 3速 (0.64 / 1.00 / 1.57)', ratios: [0.64, 1.00, 1.57] },
+            sturmey3: { name: 'Sturmey Archer 3速 (0.75 / 1.00 / 1.333)', ratios: [0.75, 1.00, 1.333] },
+            alfine8: { name: 'Shimano Alfine 8速 (0.527~1.615)', ratios: [0.527, 0.644, 0.748, 0.851, 1.00, 1.223, 1.419, 1.615] },
+            alfine11: { name: 'Shimano Alfine 11速 (0.527~2.153)', ratios: [0.527, 0.681, 0.770, 0.878, 0.995, 1.134, 1.292, 1.462, 1.667, 1.888, 2.153] },
+            rohloff: { name: 'Rohloff Speedhub 14速 (0.279~1.467)', ratios: [0.279, 0.316, 0.360, 0.409, 0.464, 0.528, 0.600, 0.682, 0.774, 0.881, 1.00, 1.135, 1.292, 1.467] }
+        };
 
         function populateWheelPresets() {
             for (let i = 1; i <= 3; i++) {
                 const sel = document.getElementById(`wheelPreset${i}`);
-                if (!sel || sel.options.length > 0) continue; // 避免重複填充
-                WHEEL_PRESETS.forEach(opt => {
-                    const el = document.createElement('option');
-                    el.value = opt.value;
-                    el.textContent = opt.label;
-                    sel.appendChild(el);
-                });
-                // 預設值 2105 對應第一個選項，非自訂
-                sel.value = '2105';
+                if (sel && sel.options.length === 0) {
+                    WHEEL_PRESETS.forEach(opt => {
+                        const el = document.createElement('option');
+                        el.value = opt.value;
+                        el.textContent = opt.label;
+                        sel.appendChild(el);
+                    });
+                    sel.value = '2105';
+                }
+                const hubSel = document.getElementById(`hub${i}`);
+                if (hubSel && hubSel.options.length === 0) {
+                    Object.keys(INTERNAL_HUBS).forEach(k => {
+                        const el = document.createElement('option');
+                        el.value = k;
+                        el.textContent = INTERNAL_HUBS[k].name;
+                        hubSel.appendChild(el);
+                    });
+                    hubSel.value = 'none';
+                }
             }
         }
 
@@ -858,7 +931,7 @@
                             <div style="color: ${entry.color}; font-weight: bold; margin-bottom: 2px;">
                                 ${entry.label} ${isHovered ? '⬅ (基準點)' : ''}
                             </div>
-                            配置檔位: <strong><span style="color:#fff;">${closestPoint.ring}T / ${closestPoint.cog}T</span></strong><br>
+                            配置檔位: <strong><span style="color:#fff;">${closestPoint.ringLabel || (closestPoint.ring + 'T')} / ${closestPoint.cog}T</span></strong><br>
                             飛輪齒數: ${closestPoint.cog}T<br>
                             <span style="color: #bbb; font-size: 0.85em;">
                                 Y軸差值: ${diffSign}${diffVal.toFixed(2)} ${ySet.unit} (<strong style="color:${pressureColor}">${relativePercent.toFixed(1)}%</strong>)
@@ -932,14 +1005,36 @@
             const tireCircRaw = parseFloat(document.getElementById(`tireCirc${id}`).value);
             const tireCirc = (isNaN(tireCircRaw) || tireCircRaw <= 0 ? 2105 : tireCircRaw) / 1000; // 轉成公尺，跟原本global.tireCirc單位一致
 
+            const hubEl = document.getElementById(`hub${id}`);
+            const hubKey = (hubEl && INTERNAL_HUBS[hubEl.value]) ? hubEl.value : 'none';
+            const hub = INTERNAL_HUBS[hubKey];
+
             if (rings.length === 0 || cogs.length === 0) {
                 throw new Error(`設定 ${id}（${name}）的大盤或飛輪齒數格式有誤，請檢查輸入`);
             }
 
-            const prefix = getRingPrefix(rings.length);
-            document.getElementById(`sysInfo${id}`).innerText = `(${prefix}盤, ${cogs.length}速)`;
+            const virtualRings = [];
+            rings.forEach((r, physicalRingPos) => {
+                hub.ratios.forEach((hRatio, hIdx) => {
+                    const eff = r * hRatio;
+                    const rLabel = hub.ratios.length > 1 ? `${r}T×內${hIdx + 1}` : `${r}T`;
+                    virtualRings.push({
+                        ring: r,
+                        effectiveRing: eff,
+                        ringLabel: rLabel,
+                        physicalRingPos: physicalRingPos,
+                        physicalRingsCount: rings.length,
+                        hubIndex: hIdx
+                    });
+                });
+            });
+            virtualRings.sort((a, b) => b.effectiveRing - a.effectiveRing);
 
-            return { name, rings, cogs, crank, crossBan, tireCirc, id };
+            const prefix = getRingPrefix(rings.length);
+            const hubTag = hub.ratios.length > 1 ? `+內${hub.ratios.length}` : '';
+            document.getElementById(`sysInfo${id}`).innerText = `(${prefix}盤${hubTag}, ${cogs.length}速)`;
+
+            return { name, rings, virtualRings, cogs, crank, crossBan, tireCirc, hubKey, id };
         }
 
         // 大對大、小對小要避免：大盤配最大的N個飛輪、小盤配最小的N個飛輪
@@ -1135,15 +1230,17 @@
                     const color = colors[idx];
                     const xOffset = idx * currentZoneWidth;
 
-                    // 展開所有點（含 ring 資訊），X 座標永遠 = 飛輪齒數 + zone offset
+                    // 展開所有點（含實體大盤與內變速檔位），X 座標永遠 = 飛輪齒數 + zone offset
                     const allPts = [];
-                    config.rings.forEach((ring, ringPos) => {
+                    config.virtualRings.forEach((vRing, ringPos) => {
                         config.cogs.forEach((cog, cogIndex) => {
-                            const ratio = ring / cog;
+                            const ratio = vRing.effectiveRing / cog;
                             const yVal = computeYValue(ratio, config.crank, config.tireCirc, global);
-                            const excluded = isCrossChainExcluded(cogIndex, config.cogs.length, ringPos, config.rings.length, config.crossBan);
+                            const excluded = isCrossChainExcluded(cogIndex, config.cogs.length, vRing.physicalRingPos, vRing.physicalRingsCount, config.crossBan);
                             allPts.push({
-                                ring, cog, ratio, crank: config.crank,
+                                ring: vRing.ring,
+                                ringLabel: vRing.ringLabel,
+                                cog, ratio, crank: config.crank,
                                 ringPos, cogIndex,
                                 x: cog + xOffset,
                                 y: yVal,
@@ -1163,10 +1260,10 @@
                         const current = [];
                         orderedPts.forEach(pt => {
                             if (pt.isExcluded) {
-                                excludedPts.push({ x: pt.x, y: pt.y, ring: pt.ring, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: true });
+                                excludedPts.push({ x: pt.x, y: pt.y, ring: pt.ring, ringLabel: pt.ringLabel, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: true });
                                 // 跳過，不加入 current、也不切斷 current
                             } else {
-                                current.push({ x: pt.x, y: pt.y, ring: pt.ring, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: false });
+                                current.push({ x: pt.x, y: pt.y, ring: pt.ring, ringLabel: pt.ringLabel, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: false });
                             }
                         });
                         if (current.length > 0) targetSegments.push(current);
@@ -1175,16 +1272,14 @@
                     // 理想/實際模式下，先算出原始檔位順序的曲線當背景參考（灰色細線+原點），
                     // 讓使用者能同時看到「換檔路徑」跟「各盤原始序列中的相對位置」
                     if (mode === 'ideal' || mode === 'real') {
-                        config.rings.forEach((ring, ringPos) => {
+                        config.virtualRings.forEach((vRing, ringPos) => {
                             const ringPts = allPts.filter(p => p.ringPos === ringPos);
-                            // 用暫存陣列避免把參考線的點也塞進 excludedPts 重複計算（禁區點在其他地方已收集過）
-                            const tempExcluded = [];
                             const current = [];
                             ringPts.forEach(pt => {
                                 if (pt.isExcluded) {
                                     if (current.length > 0) { referenceSegments.push(current.slice()); current.length = 0; }
                                 } else {
-                                    current.push({ x: pt.x, y: pt.y, ring: pt.ring, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: false });
+                                    current.push({ x: pt.x, y: pt.y, ring: pt.ring, ringLabel: pt.ringLabel, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: false });
                                 }
                             });
                             if (current.length > 0) referenceSegments.push(current);
@@ -1222,13 +1317,13 @@
                         for (let i = 0; i < path.length; i++) {
                             const pt = path[i];
                             const isBrokenHere = allBroken || brokenAfter.has(i);
-                            current.push({ x: pt.x, y: pt.y, ring: pt.ring, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: false });
+                            current.push({ x: pt.x, y: pt.y, ring: pt.ring, ringLabel: pt.ringLabel, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: false });
                             if (isBrokenHere && i < path.length - 1) {
                                 if (current.length > 1) lineSegments.push(current);
                                 const nextPt = path[i + 1];
                                 dashedSegments.push([
-                                    { x: pt.x, y: pt.y, ring: pt.ring, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: false },
-                                    { x: nextPt.x, y: nextPt.y, ring: nextPt.ring, cog: nextPt.cog, crank: nextPt.crank, cogIndex: nextPt.cogIndex, configId: nextPt.configId, isExcluded: false }
+                                    { x: pt.x, y: pt.y, ring: pt.ring, ringLabel: pt.ringLabel, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: false },
+                                    { x: nextPt.x, y: nextPt.y, ring: nextPt.ring, ringLabel: nextPt.ringLabel, cog: nextPt.cog, crank: nextPt.crank, cogIndex: nextPt.cogIndex, configId: nextPt.configId, isExcluded: false }
                                 ]);
                                 current = [];
                             }
@@ -1238,21 +1333,21 @@
 
                         // 禁區點依然要顯示 X（跟其他模式一致），即使演算法選路時主動迴避
                         allPts.filter(p => p.isExcluded).forEach(pt => {
-                            excludedPts.push({ x: pt.x, y: pt.y, ring: pt.ring, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: true });
+                            excludedPts.push({ x: pt.x, y: pt.y, ring: pt.ring, ringLabel: pt.ringLabel, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: true });
                         });
 
                         const includedSeq = path.map((pt, i) => ({ rank: i, ring: pt.ring, cog: pt.cog, ratio: pt.ratio }));
                         segments.push({ label: '', seq: includedSeq });
 
                     } else {
-                        // 原始模式：各盤依飛輪原始順序連線，盤與盤之間天生就是獨立線段
-                        config.rings.forEach((ring, ringPos) => {
+                        // 原始模式：各盤/內變速檔位依飛輪原始順序連線
+                        config.virtualRings.forEach((vRing, ringPos) => {
                             const ringPts = allPts.filter(p => p.ringPos === ringPos);
                             pushOrderedPoints(ringPts, lineSegments);
 
                             const segSeq = ringPts.filter(p => !p.isExcluded)
                                 .map((pt, i) => ({ rank: i, ring: pt.ring, cog: pt.cog, ratio: pt.ratio }));
-                            const ringLabel = config.rings.length > 1 ? `${ring}T盤` : '';
+                            const ringLabel = config.virtualRings.length > 1 ? vRing.ringLabel : '';
                             segments.push({ label: ringLabel, seq: segSeq });
                         });
                     }
@@ -1487,9 +1582,9 @@
                 shiftStrategy: currentShiftStrategy,
                 maxShiftSteps: maxShiftSteps,
                 global: global,
-                c1: { name: configs[0].name, rings: document.getElementById('rings1').value, cogs: document.getElementById('cogs1').value, crank: configs[0].crank, crossBan: configs[0].crossBan, tireCircMm: document.getElementById('tireCirc1').value },
-                c2: { name: configs[1].name, rings: document.getElementById('rings2').value, cogs: document.getElementById('cogs2').value, crank: configs[1].crank, crossBan: configs[1].crossBan, tireCircMm: document.getElementById('tireCirc2').value },
-                c3: { name: configs[2].name, rings: document.getElementById('rings3').value, cogs: document.getElementById('cogs3').value, crank: configs[2].crank, crossBan: configs[2].crossBan, tireCircMm: document.getElementById('tireCirc3').value }
+                c1: { name: configs[0].name, rings: document.getElementById('rings1').value, cogs: document.getElementById('cogs1').value, crank: configs[0].crank, crossBan: configs[0].crossBan, tireCircMm: document.getElementById('tireCirc1').value, hub: configs[0].hubKey },
+                c2: { name: configs[1].name, rings: document.getElementById('rings2').value, cogs: document.getElementById('cogs2').value, crank: configs[1].crank, crossBan: configs[1].crossBan, tireCircMm: document.getElementById('tireCirc2').value, hub: configs[1].hubKey },
+                c3: { name: configs[2].name, rings: document.getElementById('rings3').value, cogs: document.getElementById('cogs3').value, crank: configs[2].crank, crossBan: configs[2].crossBan, tireCircMm: document.getElementById('tireCirc3').value, hub: configs[2].hubKey }
             };
             localStorage.setItem('gearToolConfig', JSON.stringify(data));
         }
@@ -1510,6 +1605,10 @@
                     document.getElementById(`crank${i}`).value = conf.crank;
                     if (typeof conf.crossBan !== 'undefined') {
                         document.getElementById(`crossBan${i}`).value = conf.crossBan;
+                    }
+                    if (conf.hub && INTERNAL_HUBS[conf.hub]) {
+                        const hubEl = document.getElementById(`hub${i}`);
+                        if (hubEl) hubEl.value = conf.hub;
                     }
                     // 舊版存檔可能沒有各方案獨立輪徑（當時是全局 data.global.tireCirc），
                     // 若新欄位缺失則退回舊版全局值，讓舊設定檔也能平滑升級
@@ -1576,6 +1675,38 @@
             }
         });
 
+        function applyQueryParamsToScheme1() {
+            const q = (window.WBT && window.WBT.getQueryParams) ? window.WBT.getQueryParams() : {};
+            const keys = ['name', 'rings', 'cogs', 'circ', 'hub', 'rpm', 'crank', 'scenario'];
+            const hasAny = keys.some(k => typeof q[k] !== 'undefined' && q[k] !== '');
+            if (!hasAny) return;
+
+            if (q.name) document.getElementById('name1').value = q.name;
+            if (q.rings) document.getElementById('rings1').value = q.rings;
+            if (q.cogs) document.getElementById('cogs1').value = q.cogs;
+            if (q.circ && !isNaN(parseFloat(q.circ))) {
+                document.getElementById('tireCirc1').value = q.circ;
+                syncWheelPresetFromCirc(1);
+            }
+            if (q.hub && INTERNAL_HUBS[q.hub]) {
+                document.getElementById('hub1').value = q.hub;
+            }
+            if (q.crank && !isNaN(parseFloat(q.crank))) {
+                document.getElementById('crank1').value = q.crank;
+            }
+            if (q.rpm && !isNaN(parseFloat(q.rpm))) {
+                document.getElementById('targetRpm').value = q.rpm;
+            }
+            if (q.scenario && SCENARIOS[q.scenario]) {
+                selectScenario(q.scenario);
+            }
+            const badge = document.getElementById('externalParamBadge');
+            if (badge) {
+                badge.textContent = `已帶入外部參數：${document.getElementById('name1').value}`;
+                badge.style.display = 'inline-block';
+            }
+        }
+
         window.onload = () => {
             document.getElementById('scenarioHint').innerText = SCENARIOS['ratio'].hint;
             populateWheelPresets();
@@ -1587,6 +1718,7 @@
             } catch (e) {
                 console.warn('讀取先前設定失敗，改用預設值:', e);
             }
+            applyQueryParamsToScheme1();
             updateChart();
         };
     </script>
