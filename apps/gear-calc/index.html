@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>單車變速系統多維度幾何分析工具 (Pro 滑動卡片版)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --panel-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --border-color: #333;
+            --c1-color: #ff6b6b;
+            --c2-color: #4ecdc4;
+            --c3-color: #ffe66d;
+            --global-color: #9b59b6;
+            --warn-color: #ff9800;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+        h1 {
+            text-align: center;
+            margin-top: 0;
+            font-size: 1.3rem;
+            color: #fff;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+        .container {
+            display: flex;
+            flex: 1;
+            gap: 15px;
+            overflow: hidden;
+            min-height: 0;
+        }
+        .sidebar {
+            width: 370px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        .config-card {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 15px;
+            display: flex;
+            flex-direction: column;
+        }
+        .global-card { border-left: 4px solid var(--global-color); }
+        .action-card { border-left: 4px solid #aaa; justify-content: center; }
+        .jump-card { border-left: 4px solid var(--warn-color); }
+        .config-card h3 {
+            margin: 0 0 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.05rem;
+            color: #ddd;
+        }
+        .color-indicator {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .title-input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px dashed #666;
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: bold;
+            width: 140px;
+            padding: 2px 5px;
+            transition: border-color 0.2s;
+        }
+        .title-input:focus { outline: none; border-bottom: 1px solid #fff; }
+        .sys-info { font-size: 0.8rem; color: #888; font-weight: normal; white-space: nowrap; }
+        .form-row { display: flex; gap: 10px; margin-bottom: 8px; }
+        .form-group { flex: 1; margin-bottom: 8px; }
+        .form-group label { display: block; font-size: 0.8rem; margin-bottom: 4px; color: #aaa; }
+        .form-group input, .form-group select {
+            width: 100%;
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            color: #fff;
+            padding: 6px;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        .form-group select { font-family: inherit; cursor: pointer; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #888; }
+        .form-hint { font-size: 0.72rem; color: #777; margin-top: -4px; margin-bottom: 6px; line-height: 1.3; }
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .toggle-row label { font-size: 0.85rem; color: #ccc; }
+        .switch {
+            position: relative;
+            width: 42px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .switch-slider {
+            position: absolute; cursor: pointer; inset: 0;
+            background-color: #444; border-radius: 22px; transition: 0.2s;
+        }
+        .switch-slider::before {
+            content: ""; position: absolute; height: 16px; width: 16px;
+            left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: 0.2s;
+        }
+        .switch input:checked + .switch-slider { background-color: #4CAF50; }
+        .switch input:checked + .switch-slider::before { transform: translateX(20px); }
+        .scenario-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .scenario-btn {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: #ccc;
+            padding: 8px 4px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.15s;
+        }
+        .scenario-btn:hover { background: #333; }
+        .scenario-btn.active {
+            background: var(--global-color);
+            border-color: var(--global-color);
+            color: #fff;
+            font-weight: bold;
+        }
+        .main-content {
+            flex: 1;
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        .chart-container { flex: 1; position: relative; width: 100%; min-height: 200px; }
+        .btn {
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: bold;
+            transition: background-color 0.2s;
+            text-align: center;
+        }
+        .btn-update {
+            background-color: #4CAF50;
+            color: white;
+            width: 100%;
+            font-size: 1rem;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+        .btn-update:hover { background-color: #45a049; }
+        .action-buttons { display: flex; gap: 10px; }
+        .btn-secondary { background-color: #444; color: #ddd; flex: 1; }
+        .btn-secondary:hover { background-color: #555; }
+        .btn-jump {
+            background-color: var(--warn-color);
+            color: #1a1a1a;
+            width: 100%;
+        }
+        .btn-jump:hover { background-color: #ffa733; }
+        .error-banner {
+            display: none;
+            background: #4a1414;
+            border: 1px solid #ff6b6b;
+            color: #ffb3b3;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+        #customTooltip {
+            opacity: 0;
+            position: absolute;
+            background: rgba(0, 0, 0, 0.92);
+            color: white;
+            border: 1px solid #555;
+            border-radius: 6px;
+            pointer-events: none;
+            padding: 12px;
+            transition: opacity 0.1s ease;
+            z-index: 1000;
+            font-size: 0.9rem;
+            min-width: 280px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+            transform: none;
+            max-height: 90%;
+            overflow-y: auto;
+        }
+        .chart-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .chart-toolbar .toggle-row { margin-bottom: 0; }
+        .chart-subtitle { font-size: 0.8rem; color: #999; }
+        .connect-mode-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .connect-mode-btn {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: #ccc;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .connect-mode-btn:hover { background: #333; }
+        .connect-mode-btn.active {
+            background: var(--global-color);
+            border-color: var(--global-color);
+            color: #fff;
+            font-weight: bold;
+        }
+        .real-shift-config {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+        .real-shift-config label { font-size: 0.82rem; color: #ccc; white-space: nowrap; }
+        .real-shift-config input {
+            width: 60px;
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            color: #fff;
+            padding: 4px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+        .strategy-tabs {
+            display: flex;
+            gap: 6px;
+        }
+        .strategy-btn {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: #ccc;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: 0.15s;
+            white-space: nowrap;
+        }
+        .strategy-btn:hover { background: #333; }
+        .strategy-btn.active {
+            background: var(--warn-color);
+            border-color: var(--warn-color);
+            color: #1a1a1a;
+            font-weight: bold;
+        }
+
+        .jump-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 2000;
+            padding: 20px;
+        }
+        .jump-overlay.open { display: flex; align-items: center; justify-content: center; }
+        .jump-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            width: 100%;
+            height: 100%;
+            max-width: 1100px;
+            max-height: 900px;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+        }
+        .jump-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .jump-panel-header h2 { margin: 0; font-size: 1.1rem; color: #fff; }
+        .jump-close-btn {
+            background: #444; color: #fff; border: none; border-radius: 6px;
+            width: 32px; height: 32px; font-size: 1rem; cursor: pointer;
+        }
+        .jump-close-btn:hover { background: #666; }
+        .jump-chart-scroll {
+            flex: 1;
+            min-height: 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        .jump-chart-inner {
+            height: 100%;
+            min-width: 100%;
+        }
+        .jump-empty-hint { color: #888; text-align: center; padding: 40px 10px; }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .container { flex-direction: column; gap: 10px; }
+            .main-content { flex: 1 1 65%; min-height: 0; padding: 10px; }
+            .sidebar {
+                flex: 1 1 35%;
+                min-height: 0;
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+                overflow-y: hidden;
+                scroll-snap-type: x mandatory;
+                padding: 0 0 4px 0;
+                gap: 10px;
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+            }
+            .sidebar::-webkit-scrollbar { display: none; }
+            .config-card {
+                flex: 0 0 88%;
+                scroll-snap-align: center;
+                height: 100%;
+                max-height: 100%;
+                overflow-y: auto;
+                margin: 0;
+                padding: 10px;
+                box-sizing: border-box;
+            }
+            .config-card h3 { font-size: 0.95rem; margin-bottom: 5px; }
+            .form-row { margin-bottom: 4px; }
+            .form-group { margin-bottom: 4px; }
+            .form-group label { font-size: 0.75rem; margin-bottom: 2px; }
+            .form-group input, .form-group select { padding: 4px; font-size: 0.85rem; }
+            #customTooltip { min-width: 240px; font-size: 0.85rem; padding: 8px; }
+            .chart-toolbar { font-size: 0.8rem; }
+            .jump-overlay { padding: 8px; }
+            .jump-panel { max-width: none; max-height: none; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>單車變速系統多維度幾何分析工具</h1>
+
+    <div class="container">
+        <div class="main-content">
+            <div id="errorBanner" class="error-banner"></div>
+            <div class="chart-toolbar">
+                <div class="connect-mode-tabs" id="connectModeTabs">
+                    <div class="connect-mode-btn active" data-mode="original" onclick="selectConnectMode('original')">原始檔位順序</div>
+                    <div class="connect-mode-btn" data-mode="ideal" onclick="selectConnectMode('ideal')">理想換檔路徑</div>
+                    <div class="connect-mode-btn" data-mode="real" onclick="selectConnectMode('real')">實際換檔路徑</div>
+                </div>
+                <div class="real-shift-config" id="realShiftConfig" style="display:none;">
+                    <label for="maxShiftSteps">可接受換檔步驟數上限</label>
+                    <input type="number" id="maxShiftSteps" value="2" min="1" step="1" onchange="updateChart()">
+                    <div class="strategy-tabs" id="strategyTabs">
+                        <div class="strategy-btn active" data-strategy="greedy" onclick="selectShiftStrategy('greedy')">加速策略（貪婪）</div>
+                        <div class="strategy-btn" data-strategy="global" onclick="selectShiftStrategy('global')">全局策略（最平順）</div>
+                    </div>
+                    <span class="form-hint" style="margin:0;">步驟數 = 大盤移動格數 + 飛輪移動格數；虛線代表超出上限的破例路段。</span>
+                </div>
+                <span class="chart-subtitle" id="chartModeHint"></span>
+            </div>
+            <div class="chart-container">
+                <canvas id="gearChart"></canvas>
+                <div id="customTooltip"></div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+
+            <div class="config-card global-card">
+                <h3><span class="color-indicator" style="background-color: var(--global-color);"></span> 視角與全局設定</h3>
+
+                <label style="font-size:0.8rem; color:#aaa; margin-bottom:4px; display:block;">分析情境（決定 Y 軸看什麼，X 軸固定為飛輪齒數）</label>
+                <div class="scenario-tabs" id="scenarioTabs">
+                    <div class="scenario-btn active" data-scenario="ratio" onclick="selectScenario('ratio')">A. 檔位分佈總覽<br><span style="font-weight:normal;color:#999;">(齒比)</span></div>
+                    <div class="scenario-btn" data-scenario="speed" onclick="selectScenario('speed')">B. 時速覆蓋分析<br><span style="font-weight:normal;color:#999;">(km/h)</span></div>
+                    <div class="scenario-btn" data-scenario="pressure" onclick="selectScenario('pressure')">C. 踩踏出力分析<br><span style="font-weight:normal;color:#999;">(壓力指數)</span></div>
+                    <div class="scenario-btn" data-scenario="cadence" onclick="selectScenario('cadence')">D. 巡航迴轉速分析<br><span style="font-weight:normal;color:#999;">(RPM)</span></div>
+                    <div class="scenario-btn" data-scenario="gearInches" onclick="selectScenario('gearInches')">E. Gear Inches<br><span style="font-weight:normal;color:#999;">(業界標準)</span></div>
+                </div>
+                <div class="form-hint" id="scenarioHint"></div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>轉速(RPM)</label>
+                        <input type="number" id="targetRpm" value="90">
+                    </div>
+                    <div class="form-group">
+                        <label>時速(km/h)</label>
+                        <input type="number" id="targetSpeed" value="30">
+                    </div>
+                </div>
+                <div class="form-hint">輪徑現已改為各方案獨立設定，見下方各方案卡片。</div>
+            </div>
+
+            <div class="config-card" style="border-left: 4px solid var(--c1-color);">
+                <h3>
+                    <span class="color-indicator" style="background-color: var(--c1-color);"></span>
+                    <input type="text" id="name1" class="title-input" value="十速雙盤範例">
+                    <span id="sysInfo1" class="sys-info"></span>
+                </h3>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>大盤 (斜線分隔)</label>
+                        <input type="text" id="rings1" value="52/36">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>曲柄(mm)</label>
+                        <input type="number" id="crank1" value="170" step="2.5">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>飛輪 (橫線分隔)</label>
+                    <input type="text" id="cogs1" value="12-13-14-15-16-17-19-21-24-27">
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>輪徑規格</label>
+                        <select id="wheelPreset1" onchange="onWheelPresetChange(1)"></select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>周長(mm)</label>
+                        <input type="number" id="tireCirc1" value="2105" onchange="onTireCircManualChange(1)">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>交叉鏈禁區（每側禁用幾個最外側飛輪檔，0=關閉）</label>
+                    <input type="number" id="crossBan1" value="1" min="0" step="1">
+                </div>
+            </div>
+
+            <div class="config-card" style="border-left: 4px solid var(--c2-color);">
+                <h3>
+                    <span class="color-indicator" style="background-color: var(--c2-color);"></span>
+                    <input type="text" id="name2" class="title-input" value="十一速壓縮盤">
+                    <span id="sysInfo2" class="sys-info"></span>
+                </h3>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>大盤齒數</label>
+                        <input type="text" id="rings2" value="50/34">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>曲柄(mm)</label>
+                        <input type="number" id="crank2" value="170" step="2.5">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>飛輪齒數</label>
+                    <input type="text" id="cogs2" value="11-12-13-14-16-18-20-22-25-28-32">
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>輪徑規格</label>
+                        <select id="wheelPreset2" onchange="onWheelPresetChange(2)"></select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>周長(mm)</label>
+                        <input type="number" id="tireCirc2" value="2105" onchange="onTireCircManualChange(2)">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>交叉鏈禁區（每側禁用幾個最外側飛輪檔，0=關閉）</label>
+                    <input type="number" id="crossBan2" value="1" min="0" step="1">
+                </div>
+            </div>
+
+            <div class="config-card" style="border-left: 4px solid var(--c3-color);">
+                <h3>
+                    <span class="color-indicator" style="background-color: var(--c3-color);"></span>
+                    <input type="text" id="name3" class="title-input" value="十二速單盤">
+                    <span id="sysInfo3" class="sys-info"></span>
+                </h3>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>大盤齒數</label>
+                        <input type="text" id="rings3" value="46">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>曲柄(mm)</label>
+                        <input type="number" id="crank3" value="175" step="2.5">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>飛輪齒數</label>
+                    <input type="text" id="cogs3" value="10-11-12-13-14-15-17-19-21-24-28-33">
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>輪徑規格</label>
+                        <select id="wheelPreset3" onchange="onWheelPresetChange(3)"></select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>周長(mm)</label>
+                        <input type="number" id="tireCirc3" value="2105" onchange="onTireCircManualChange(3)">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>交叉鏈禁區（單盤請填 0）</label>
+                    <input type="number" id="crossBan3" value="0" min="0" step="1">
+                </div>
+            </div>
+
+            <div class="config-card jump-card">
+                <h3><span class="color-indicator" style="background-color: var(--warn-color);"></span> 跳動警告設定</h3>
+                <div class="form-group">
+                    <label>跳動百分比警告閾值 (%)</label>
+                    <input type="number" id="jumpThreshold" value="20" min="1" step="1">
+                </div>
+                <div class="form-hint">相鄰檔位齒比跳動超過此百分比時，跳動圖表會標示 ⚠ 警告。</div>
+                <button class="btn btn-jump" onclick="openJumpPanel()">查看跳動分析圖表</button>
+            </div>
+
+            <div class="config-card action-card">
+                <h3><span class="color-indicator" style="background-color: #aaa;"></span> 執行與檔案管理</h3>
+                <button class="btn btn-update" onclick="updateChart()">套用設定並更新圖表</button>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="exportConfig()">匯出設定</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">載入設定</button>
+                    <input type="file" id="importFile" style="display:none" accept=".json" onchange="importConfig(event)">
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="jump-overlay" id="jumpOverlay">
+        <div class="jump-panel">
+            <div class="jump-panel-header">
+                <h2>相鄰檔位齒比跳動分析</h2>
+                <button class="jump-close-btn" onclick="closeJumpPanel()">✕</button>
+            </div>
+            <div class="jump-chart-scroll">
+                <div class="jump-chart-inner" id="jumpChartInner">
+                    <canvas id="jumpChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let myChart = null;
+        let jumpChart = null;
+        let currentZoneWidth = 0;
+        let currentYMode = 'ratio';
+        let currentConnectMode = 'original'; // 'original' | 'ideal' | 'real'
+        let currentShiftStrategy = 'greedy'; // 'greedy' | 'global' —— 僅 'real' 模式下有作用
+        let lastJumpData = [];
+        let lastJumpThreshold = 20;
+
+        const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d'];
+
+        const SCENARIOS = {
+            ratio:      { title: '傳動齒比 (大盤 ÷ 飛輪)', unit: '', hint: 'A：看齒比範圍分佈，比較各方案的疏密與涵蓋範圍。' },
+            speed:      { title: '預估時速 (km/h)', unit: 'km/h', hint: 'B：固定迴轉速下，各檔位對應的時速範圍。' },
+            pressure:   { title: '踩踏壓力指數 [(齒比÷曲柄)×1000]', unit: '', hint: 'C：找出最輕鬆爬坡檔、最省力巡航檔，比較不同曲柄長度的出力差異。' },
+            cadence:    { title: '維持目標時速所需迴轉速 (RPM)', unit: 'rpm', hint: 'D：固定目標時速下，各檔位需要維持多少 RPM，找出最適合巡航的檔位。' },
+            gearInches: { title: 'Gear Inches（齒輪英吋，業界慣用標準）', unit: 'in', hint: 'E：業界慣用的齒比表示法 = 輪徑(英吋) × 齒比，可跨輪徑直接比較傳動大小。' }
+        };
+
+        // 常見輪徑規格（周長 mm），依 ETRTO/業界慣用對照表取值。
+        // 選了某個規格後自動帶入對應的周長(mm)，使用者仍可在「周長(mm)」欄位自行覆寫（視為自訂）。
+        const WHEEL_PRESETS = [
+            { value: '2105', label: '700×25C（公路車常見）' },
+            { value: '2096', label: '700×23C' },
+            { value: '2136', label: '700×28C' },
+            { value: '2148', label: '650B / 27.5"×2.1' },
+            { value: '2050', label: '26"×1.95' },
+            { value: '2070', label: '26"×2.125' },
+            { value: '1565', label: '20"×1-1/4（ISO451，小徑/摺疊競賽）' },
+            { value: '1515', label: '20"×1.75（ISO406，小徑/BMX常見）' },
+            { value: 'custom', label: '自訂（手動輸入周長）' }
+        ];
+
+        function populateWheelPresets() {
+            for (let i = 1; i <= 3; i++) {
+                const sel = document.getElementById(`wheelPreset${i}`);
+                if (!sel || sel.options.length > 0) continue; // 避免重複填充
+                WHEEL_PRESETS.forEach(opt => {
+                    const el = document.createElement('option');
+                    el.value = opt.value;
+                    el.textContent = opt.label;
+                    sel.appendChild(el);
+                });
+                // 預設值 2105 對應第一個選項，非自訂
+                sel.value = '2105';
+            }
+        }
+
+        function onWheelPresetChange(id) {
+            const sel = document.getElementById(`wheelPreset${id}`);
+            const input = document.getElementById(`tireCirc${id}`);
+            if (sel.value !== 'custom') {
+                input.value = sel.value;
+            }
+            updateChart();
+        }
+
+        function onTireCircManualChange(id) {
+            // 使用者手動改了周長數值，且跟目前選的預設值不同時，下拉選單自動切到「自訂」
+            const sel = document.getElementById(`wheelPreset${id}`);
+            const input = document.getElementById(`tireCirc${id}`);
+            const matched = WHEEL_PRESETS.find(opt => opt.value === input.value);
+            sel.value = matched ? matched.value : 'custom';
+            updateChart();
+        }
+
+        // 依目前周長(mm)反查最接近的預設規格；找不到完全相符則選「自訂」
+        function syncWheelPresetFromCirc(id) {
+            const input = document.getElementById(`tireCirc${id}`);
+            const sel = document.getElementById(`wheelPreset${id}`);
+            const matched = WHEEL_PRESETS.find(opt => opt.value === input.value);
+            sel.value = matched ? matched.value : 'custom';
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('errorBanner');
+            if (!msg) { el.style.display = 'none'; el.innerText = ''; return; }
+            el.innerText = '⚠ ' + msg;
+            el.style.display = 'block';
+        }
+
+        function selectScenario(key) {
+            currentYMode = key;
+            document.querySelectorAll('.scenario-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.scenario === key);
+            });
+            document.getElementById('scenarioHint').innerText = SCENARIOS[key].hint;
+            updateChart();
+        }
+
+        function selectConnectMode(mode) {
+            currentConnectMode = mode;
+            document.querySelectorAll('.connect-mode-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+            document.getElementById('realShiftConfig').style.display = (mode === 'real') ? 'flex' : 'none';
+            updateChart();
+        }
+
+        function selectShiftStrategy(strategy) {
+            currentShiftStrategy = strategy;
+            document.querySelectorAll('.strategy-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.strategy === strategy);
+            });
+            updateChart();
+        }
+
+        function openJumpPanel() {
+            document.getElementById('jumpOverlay').classList.add('open');
+            requestAnimationFrame(() => {
+                renderJumpChart(lastJumpData, lastJumpThreshold);
+            });
+        }
+        function closeJumpPanel() {
+            document.getElementById('jumpOverlay').classList.remove('open');
+        }
+
+        const getRingPrefix = (count) => {
+            const map = {1: '單', 2: '雙', 3: '三', 4: '四'};
+            return map[count] || count;
+        };
+
+        const horizontalLinePlugin = {
+            id: 'horizontalLine',
+            afterDraw: (chart) => {
+                if (chart.tooltip?._active?.length) {
+                    const activePoint = chart.tooltip._active[0];
+                    const y = activePoint.element.y;
+                    const ctx = chart.ctx;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(chart.chartArea.left, y);
+                    ctx.lineTo(chart.chartArea.right, y);
+                    ctx.lineWidth = 1;
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+        };
+
+        const zoneBackgroundPlugin = {
+            id: 'zoneBackground',
+            beforeDraw: (chart) => {
+                const ctx = chart.ctx;
+                const xAxis = chart.scales.x;
+                const yAxis = chart.scales.y;
+                const top = yAxis.top;
+                const bottom = yAxis.bottom;
+
+                ctx.save();
+                const drawZone = (startVal, endVal, title) => {
+                    const startPx = xAxis.getPixelForValue(startVal);
+                    const endPx = xAxis.getPixelForValue(endVal);
+
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
+                    ctx.fillRect(startPx, top, endPx - startPx, bottom - top);
+
+                    ctx.fillStyle = '#666';
+                    ctx.font = window.innerWidth < 768 ? 'bold 12px sans-serif' : 'bold 15px sans-serif';
+                    ctx.textAlign = 'center';
+                    let textX = startPx + (endPx - startPx)/2;
+                    if (textX < 0) textX = (endPx - startPx)/2;
+                    ctx.fillText(title, textX, top + 25);
+                };
+
+                const n1 = document.getElementById('name1').value || '設定 1';
+                const n2 = document.getElementById('name2').value || '設定 2';
+                const n3 = document.getElementById('name3').value || '設定 3';
+
+                drawZone(0, currentZoneWidth, `【${n1}】`);
+                drawZone(currentZoneWidth, currentZoneWidth * 2, `【${n2}】`);
+                drawZone(currentZoneWidth * 2, currentZoneWidth * 3, `【${n3}】`);
+                ctx.restore();
+            }
+        };
+
+        // 在每個「主線」資料點旁標示「第 N 檔」（N = cogIndex + 1，飛輪由小到大排序後的順位）。
+        // 背景參考線（灰色細線）跟禁區 X 符號 marker 不標，避免畫面過度擁擠。
+        const gearIndexLabelPlugin = {
+            id: 'gearIndexLabel',
+            afterDatasetsDraw: (chart) => {
+                const ctx = chart.ctx;
+                const isMobile = window.innerWidth < 768;
+                ctx.save();
+                ctx.font = isMobile ? 'bold 9px sans-serif' : 'bold 10px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+
+                chart.data.datasets.forEach((dataset, dsIndex) => {
+                    if (dataset._isExclusionMarker || dataset._isReferenceLine) return;
+                    const meta = chart.getDatasetMeta(dsIndex);
+                    if (meta.hidden) return;
+
+                    meta.data.forEach((element, i) => {
+                        const raw = dataset.data[i];
+                        if (!raw || typeof raw.cogIndex !== 'number' || isNaN(raw.x) || isNaN(raw.y)) return;
+                        const label = String(raw.cogIndex + 1);
+                        const { x, y } = element.getProps(['x', 'y'], true);
+
+                        // 加一層半透明底色，避免文字疊在格線或其他線段上看不清楚
+                        const textWidth = ctx.measureText(label).width;
+                        ctx.fillStyle = 'rgba(18,18,18,0.65)';
+                        ctx.fillRect(x - textWidth/2 - 2, y - (isMobile ? 16 : 18), textWidth + 4, isMobile ? 11 : 12);
+
+                        ctx.fillStyle = dataset.borderColor || '#fff';
+                        ctx.fillText(label, x, y - (isMobile ? 6 : 7));
+                    });
+                });
+                ctx.restore();
+            }
+        };
+
+        const externalTooltipHandler = (context) => {
+            const {chart, tooltip} = context;
+            const tooltipEl = document.getElementById('customTooltip');
+
+            if (tooltip.opacity === 0) {
+                tooltipEl.style.opacity = 0;
+                return;
+            }
+
+            const activePointData = tooltip.dataPoints[0].raw;
+            const baseVal = activePointData.y;
+            const ySet = SCENARIOS[currentYMode];
+
+            let comparisonHTML = '';
+            // 依 configId 分組（現在同一方案可能拆成多個線段 dataset），
+            // 每個方案只取一個全域最接近點，避免同一方案在比較清單重複出現
+            const byConfig = new Map();
+            chart.data.datasets.forEach((dataset) => {
+                if (dataset._isExclusionMarker) return;
+                if (dataset._isReferenceLine) return; // 背景參考線不參與比較清單，避免跟主線資料重複計算
+                dataset.data.forEach(pt => {
+                    if (!pt || isNaN(pt.y)) return;
+                    if (pt.isExcluded) return;
+                    const key = pt.configId;
+                    if (!byConfig.has(key)) {
+                        byConfig.set(key, { label: dataset.label, color: dataset.borderColor, closest: null, minDiff: Infinity });
+                    }
+                    const entry = byConfig.get(key);
+                    // 優先採用不帶「延續線段」註記的乾淨名稱，避免比較清單顯示到內部標記文字
+                    if (!dataset.label.includes('不列入圖例')) {
+                        entry.label = dataset.label;
+                    }
+                    const diff = Math.abs(pt.y - baseVal);
+                    if (diff < entry.minDiff) {
+                        entry.minDiff = diff;
+                        entry.closest = pt;
+                    }
+                });
+            });
+
+            byConfig.forEach((entry) => {
+                const closestPoint = entry.closest;
+                if (closestPoint) {
+                    const isHovered = (closestPoint.ring === activePointData.ring && closestPoint.cog === activePointData.cog && closestPoint.configId === activePointData.configId);
+
+                    const diffVal = closestPoint.y - baseVal;
+                    const diffSign = diffVal > 0 ? '+' : '';
+                    const relativePercent = (closestPoint.y / baseVal) * 100;
+                    const pressureColor = relativePercent > 102 ? '#ff6b6b' : (relativePercent < 98 ? '#4ecdc4' : '#fff');
+
+                    comparisonHTML += `
+                        <div style="margin-top: 10px; border-left: 4px solid ${entry.color}; padding-left: 10px; background: rgba(255,255,255,0.05); padding: 5px 10px; border-radius: 4px;">
+                            <div style="color: ${entry.color}; font-weight: bold; margin-bottom: 2px;">
+                                ${entry.label} ${isHovered ? '⬅ (基準點)' : ''}
+                            </div>
+                            配置檔位: <strong><span style="color:#fff;">${closestPoint.ring}T / ${closestPoint.cog}T</span></strong><br>
+                            飛輪齒數: ${closestPoint.cog}T<br>
+                            <span style="color: #bbb; font-size: 0.85em;">
+                                Y軸差值: ${diffSign}${diffVal.toFixed(2)} ${ySet.unit} (<strong style="color:${pressureColor}">${relativePercent.toFixed(1)}%</strong>)
+                            </span>
+                        </div>
+                    `;
+                }
+            });
+
+            const excludedNote = activePointData.isExcluded
+                ? `<div style="color:#ff9800; font-size:0.85em; margin-top:4px;">⚠ 此檔位為交叉鏈禁區，不建議使用</div>`
+                : '';
+
+            tooltipEl.innerHTML = `
+                <div style="font-size: 1.1em; border-bottom: 1px solid #666; padding-bottom: 8px; margin-bottom: 5px;">
+                    <strong>基準 ${ySet.title.split(' ')[0]}: <span style="color: #4ecdc4">${baseVal.toFixed(2)} ${ySet.unit}</span></strong><br>
+                    <span style="font-size:0.8em; color:#999;">(曲柄: ${activePointData.crank}mm)</span>
+                    ${excludedNote}
+                </div>
+                ${comparisonHTML}
+            `;
+
+            const chartWidth = chart.width;
+            const chartHeight = chart.height;
+
+            tooltipEl.style.maxHeight = Math.max(120, chartHeight - 20) + 'px';
+            tooltipEl.style.opacity = 1;
+
+            const tooltipWidth = tooltipEl.offsetWidth;
+            const tooltipHeight = tooltipEl.offsetHeight;
+
+            let finalTop = tooltip.caretY + 15;
+            if (finalTop + tooltipHeight > chartHeight - 10) {
+                finalTop = chartHeight - tooltipHeight - 10;
+            }
+            if (finalTop < 10) finalTop = 10;
+
+            let finalLeft = tooltip.caretX - (tooltipWidth / 2);
+            if (finalLeft < 10) finalLeft = 10;
+            else if (finalLeft + tooltipWidth > chartWidth - 10) finalLeft = chartWidth - tooltipWidth - 10;
+
+            tooltipEl.style.left = finalLeft + 'px';
+            tooltipEl.style.top = finalTop + 'px';
+        };
+
+        function getGlobalSettings() {
+            const rpmRaw = parseFloat(document.getElementById('targetRpm').value);
+            const speedRaw = parseFloat(document.getElementById('targetSpeed').value);
+            const jumpThRaw = parseFloat(document.getElementById('jumpThreshold').value);
+            return {
+                targetRpm: isNaN(rpmRaw) || rpmRaw <= 0 ? 90 : rpmRaw,
+                targetSpeed: isNaN(speedRaw) || speedRaw <= 0 ? 30 : speedRaw,
+                jumpThreshold: (isNaN(jumpThRaw) || jumpThRaw <= 0) ? 20 : jumpThRaw
+            };
+        }
+
+        function parseInput(id) {
+            const name = document.getElementById(`name${id}`).value || `設定 ${id}`;
+            const ringsRaw = document.getElementById(`rings${id}`).value.replace(/,/g, '/');
+            const rings = ringsRaw.split('/').map(n => parseInt(n.trim())).filter(n => !isNaN(n) && n > 0).sort((a,b) => b-a);
+
+            const cogsRaw = document.getElementById(`cogs${id}`).value.replace(/,/g, '-');
+            const cogs = cogsRaw.split('-').map(n => parseInt(n.trim())).filter(n => !isNaN(n) && n > 0).sort((a,b) => a-b);
+
+            const crankRaw = parseFloat(document.getElementById(`crank${id}`).value);
+            const crank = (isNaN(crankRaw) || crankRaw <= 0) ? 170 : crankRaw;
+
+            const crossBanRaw = parseInt(document.getElementById(`crossBan${id}`).value);
+            const crossBan = (isNaN(crossBanRaw) || crossBanRaw < 0) ? 0 : crossBanRaw;
+
+            const tireCircRaw = parseFloat(document.getElementById(`tireCirc${id}`).value);
+            const tireCirc = (isNaN(tireCircRaw) || tireCircRaw <= 0 ? 2105 : tireCircRaw) / 1000; // 轉成公尺，跟原本global.tireCirc單位一致
+
+            if (rings.length === 0 || cogs.length === 0) {
+                throw new Error(`設定 ${id}（${name}）的大盤或飛輪齒數格式有誤，請檢查輸入`);
+            }
+
+            const prefix = getRingPrefix(rings.length);
+            document.getElementById(`sysInfo${id}`).innerText = `(${prefix}盤, ${cogs.length}速)`;
+
+            return { name, rings, cogs, crank, crossBan, tireCirc, id };
+        }
+
+        // 大對大、小對小要避免：大盤配最大的N個飛輪、小盤配最小的N個飛輪
+        // cogIndex：飛輪由小到大排序後的索引，0=最小飛輪，cogsLength-1=最大飛輪
+        function isCrossChainExcluded(cogIndex, cogsLength, ringPos, ringsLength, crossBan) {
+            if (crossBan <= 0) return false;
+            if (ringsLength <= 1) return false;
+
+            const isOutermostLarge = (ringPos === 0);
+            const isOutermostSmall = (ringPos === ringsLength - 1);
+            if (!isOutermostLarge && !isOutermostSmall) return false;
+
+            if (isOutermostLarge) return cogIndex >= (cogsLength - crossBan);
+            if (isOutermostSmall) return cogIndex < crossBan;
+            return false;
+        }
+
+        // tireCirc：該方案自己的輪胎周長（公尺），不再是全局共用值
+        function computeYValue(ratio, crank, tireCirc, global) {
+            const pressureIndex = (ratio / crank) * 1000;
+            const devMeters = ratio * tireCirc;
+            const speedKmh = devMeters * global.targetRpm * 60 / 1000;
+            const reqCadence = (global.targetSpeed * 1000) / (devMeters * 60);
+            // Gear Inches = 輪徑(英吋) × 齒比；輪徑由周長(公尺)反推：輪徑(m) = 周長 / π，再換算成英吋 (÷0.0254)
+            const wheelDiameterInches = (tireCirc / Math.PI) / 0.0254;
+            const gearInches = ratio * wheelDiameterInches;
+            switch (currentYMode) {
+                case 'ratio': return ratio;
+                case 'pressure': return pressureIndex;
+                case 'speed': return speedKmh;
+                case 'cadence': return reqCadence;
+                case 'gearInches': return gearInches;
+            }
+            return ratio;
+        }
+
+        // ===== 功能四：實際換檔路徑演算法 =====
+        // 從齒比最輕的非禁區檔位出發，逐步找「步驟數 ≤ 上限、齒比更重、非禁區」中齒比最接近的下一檔；
+        // 找不到就逐步放寬上限（該段標記為破例），直到走到齒比最重的檔位或無路可走為止。
+        function buildRealShiftPath(allPts, maxSteps) {
+            const candidates = allPts.filter(p => !p.isExcluded);
+            if (candidates.length === 0) return { path: [], brokenAfter: new Set() };
+
+            let current = candidates.reduce((min, p) => p.ratio < min.ratio ? p : min, candidates[0]);
+            const path = [current];
+            const usedKey = new Set([`${current.ringPos}-${current.cogIndex}`]);
+            const brokenAfter = new Set(); // 存 path 中「這個索引之後的連線」是破例
+
+            const stepCost = (a, b) => Math.abs(a.ringPos - b.ringPos) + Math.abs(a.cogIndex - b.cogIndex);
+
+            let guard = 0;
+            while (guard++ < 500) {
+                const forward = candidates.filter(p => p.ratio > current.ratio && !usedKey.has(`${p.ringPos}-${p.cogIndex}`));
+                if (forward.length === 0) break;
+
+                let limit = maxSteps;
+                let picked = null;
+                while (!picked && limit <= maxSteps + 50) {
+                    const inRange = forward.filter(p => stepCost(current, p) <= limit);
+                    if (inRange.length > 0) {
+                        picked = inRange.reduce((best, p) => p.ratio < best.ratio ? p : best, inRange[0]);
+                    } else {
+                        limit++;
+                    }
+                }
+                if (!picked) break;
+
+                if (limit > maxSteps) brokenAfter.add(path.length - 1);
+                path.push(picked);
+                usedKey.add(`${picked.ringPos}-${picked.cogIndex}`);
+                current = picked;
+            }
+
+            return { path, brokenAfter };
+        }
+
+        // ===== 功能四（全局策略）：minimax path，最小化路徑上最大的一次跳動百分比 =====
+        // 用修改版 Dijkstra：dist[v] = 從起點到 v 的所有路徑中，「路徑上最大邊權重」的最小值。
+        // 圖的邊：任兩個非禁區檔位，只要換檔步驟數 <= limit 就有一條邊，權重 = 齒比跳動百分比。
+        // 若在 maxSteps 限制下起點終點不連通，逐步放寬 limit（+1,+2...）直到連通為止，
+        // 這種情況下整條路徑視為「破例」（跟加速策略「只有某一段破例」不同，這裡是整體性的，因為
+        // minimax 路徑本身沒有「逐步搜尋卡住」的概念，只有「在目前圖裡完全找不到路」這種情況）。
+        function buildGlobalShiftPath(allPts, maxSteps) {
+            const candidates = allPts.filter(p => !p.isExcluded).slice().sort((a, b) => a.ratio - b.ratio);
+            if (candidates.length === 0) return { path: [], brokenAfter: new Set(), allBroken: false };
+            if (candidates.length === 1) return { path: candidates.slice(), brokenAfter: new Set(), allBroken: false };
+
+            const n = candidates.length;
+            const stepCost = (a, b) => Math.abs(a.ringPos - b.ringPos) + Math.abs(a.cogIndex - b.cogIndex);
+            const jumpPct = (a, b) => Math.abs((b.ratio / a.ratio - 1) * 100);
+
+            function tryBuild(limit) {
+                const adj = Array.from({ length: n }, () => []);
+                for (let i = 0; i < n; i++) {
+                    for (let j = i + 1; j < n; j++) {
+                        if (stepCost(candidates[i], candidates[j]) <= limit) {
+                            const w = jumpPct(candidates[i], candidates[j]);
+                            adj[i].push({ to: j, w });
+                            adj[j].push({ to: i, w });
+                        }
+                    }
+                }
+                const dist = new Array(n).fill(Infinity);
+                const prev = new Array(n).fill(-1);
+                const visited = new Array(n).fill(false);
+                dist[0] = 0;
+                for (let iter = 0; iter < n; iter++) {
+                    let u = -1, best = Infinity;
+                    for (let i = 0; i < n; i++) {
+                        if (!visited[i] && dist[i] < best) { best = dist[i]; u = i; }
+                    }
+                    if (u === -1) break;
+                    visited[u] = true;
+                    adj[u].forEach(({ to, w }) => {
+                        const nd = Math.max(dist[u], w);
+                        if (nd < dist[to]) { dist[to] = nd; prev[to] = u; }
+                    });
+                }
+                const endIdx = n - 1;
+                if (dist[endIdx] === Infinity) return null;
+                const idxPath = [];
+                let cur = endIdx;
+                while (cur !== -1) { idxPath.unshift(cur); cur = prev[cur]; }
+                return idxPath.map(i => candidates[i]);
+            }
+
+            let limit = maxSteps;
+            let path = tryBuild(limit);
+            while (!path && limit <= maxSteps + 50) {
+                limit++;
+                path = tryBuild(limit);
+            }
+            if (!path) return { path: [], brokenAfter: new Set(), allBroken: false };
+
+            return { path, brokenAfter: new Set(), allBroken: limit > maxSteps };
+        }
+
+        function buildDataset(label, dataPoints, color) {
+            return {
+                label,
+                data: dataPoints,
+                borderColor: color,
+                backgroundColor: color,
+                borderWidth: window.innerWidth < 768 ? 2 : 3,
+                pointRadius: window.innerWidth < 768 ? 4 : 5,
+                pointHoverRadius: 9,
+                showLine: true,
+                spanGaps: false,
+                tension: 0,
+                // 理想換檔路徑模式下 X 座標刻意非遞增排序（鋸齒是設計出來的效果），
+                // Chart.js 預設 parsing 對非遞增 X 值的資料集渲染不可靠，容易產生非預期斷線。
+                // 關閉 parsing，強制照陣列順序繪製，不讓 Chart.js 自行重排。
+                parsing: false,
+            };
+        }
+
+        function updateChart() {
+            try {
+                showError(null);
+                const global = getGlobalSettings();
+                const mode = currentConnectMode;
+
+                const hintEl = document.getElementById('chartModeHint');
+                if (mode === 'ideal') {
+                    hintEl.innerText = '目前：理想換檔路徑（不分盤，依齒比重新排序連線，X 軸仍為飛輪齒數）';
+                } else if (mode === 'real') {
+                    const stratLabel = currentShiftStrategy === 'global' ? '全局策略（最小化路徑上最大跳動）' : '加速策略（逐步貪婪）';
+                    hintEl.innerText = `目前：實際換檔路徑 - ${stratLabel}；虛線代表超出上限的破例路段`;
+                } else {
+                    hintEl.innerText = '目前：原始檔位順序（各盤依飛輪齒數順序連線）';
+                }
+
+                const configs = [parseInput(1), parseInput(2), parseInput(3)];
+                const datasets = [];
+                const jumpDataByConfig = [];
+                const maxShiftSteps = Math.max(1, parseInt(document.getElementById('maxShiftSteps').value) || 2);
+
+                try {
+                    saveToLocalStorage(configs, global);
+                } catch (storageErr) {
+                    console.warn('localStorage 儲存失敗（不影響圖表顯示）:', storageErr);
+                }
+
+                // zone 寬度統一用「飛輪齒數 + 邊界」決定，三種連線模式共用同一種 X 軸物理意義（飛輪齒數）
+                let maxCogTeeth = 0;
+                configs.forEach(conf => {
+                    const m = Math.max(...conf.cogs);
+                    if (m > maxCogTeeth) maxCogTeeth = m;
+                });
+                currentZoneWidth = maxCogTeeth + 5;
+
+                configs.forEach((config, idx) => {
+                    const color = colors[idx];
+                    const xOffset = idx * currentZoneWidth;
+
+                    // 展開所有點（含 ring 資訊），X 座標永遠 = 飛輪齒數 + zone offset
+                    const allPts = [];
+                    config.rings.forEach((ring, ringPos) => {
+                        config.cogs.forEach((cog, cogIndex) => {
+                            const ratio = ring / cog;
+                            const yVal = computeYValue(ratio, config.crank, config.tireCirc, global);
+                            const excluded = isCrossChainExcluded(cogIndex, config.cogs.length, ringPos, config.rings.length, config.crossBan);
+                            allPts.push({
+                                ring, cog, ratio, crank: config.crank,
+                                ringPos, cogIndex,
+                                x: cog + xOffset,
+                                y: yVal,
+                                configId: config.id,
+                                isExcluded: excluded
+                            });
+                        });
+                    });
+
+                    const lineSegments = [];
+                    const excludedPts = [];
+                    const segments = []; // 給跳動圖用
+                    const dashedSegments = []; // 每個元素是兩點陣列，用虛線畫的破例連接段（僅實際換檔模式使用）
+                    const referenceSegments = []; // 背景參考線：原始檔位順序各盤曲線，僅理想/實際模式才會用到
+
+                    function pushOrderedPoints(orderedPts, targetSegments) {
+                        const current = [];
+                        orderedPts.forEach(pt => {
+                            if (pt.isExcluded) {
+                                excludedPts.push({ x: pt.x, y: pt.y, ring: pt.ring, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: true });
+                                // 跳過，不加入 current、也不切斷 current
+                            } else {
+                                current.push({ x: pt.x, y: pt.y, ring: pt.ring, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: false });
+                            }
+                        });
+                        if (current.length > 0) targetSegments.push(current);
+                    }
+
+                    // 理想/實際模式下，先算出原始檔位順序的曲線當背景參考（灰色細線+原點），
+                    // 讓使用者能同時看到「換檔路徑」跟「各盤原始序列中的相對位置」
+                    if (mode === 'ideal' || mode === 'real') {
+                        config.rings.forEach((ring, ringPos) => {
+                            const ringPts = allPts.filter(p => p.ringPos === ringPos);
+                            // 用暫存陣列避免把參考線的點也塞進 excludedPts 重複計算（禁區點在其他地方已收集過）
+                            const tempExcluded = [];
+                            const current = [];
+                            ringPts.forEach(pt => {
+                                if (pt.isExcluded) {
+                                    if (current.length > 0) { referenceSegments.push(current.slice()); current.length = 0; }
+                                } else {
+                                    current.push({ x: pt.x, y: pt.y, ring: pt.ring, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: false });
+                                }
+                            });
+                            if (current.length > 0) referenceSegments.push(current);
+                        });
+                    }
+
+                    if (mode === 'ideal') {
+                        // 理想換檔路徑：不分盤，全部依齒比排序連線，X 座標維持「飛輪齒數」不變
+                        // → 鋸齒效果來自：排序後相鄰兩點可能來自不同盤、飛輪齒數忽大忽小
+                        const sorted = allPts.slice().sort((a, b) => a.ratio - b.ratio);
+                        pushOrderedPoints(sorted, lineSegments);
+
+                        const includedSeq = sorted.filter(p => !p.isExcluded)
+                            .map((pt, i) => ({ rank: i, ring: pt.ring, cog: pt.cog, ratio: pt.ratio }));
+                        segments.push({ label: '', seq: includedSeq });
+
+                    } else if (mode === 'real') {
+                        // 實際換檔路徑：依目前選擇的策略（加速貪婪 / 全局最平順）計算路徑
+                        let path, brokenAfter, allBroken = false;
+                        if (currentShiftStrategy === 'global') {
+                            const result = buildGlobalShiftPath(allPts, maxShiftSteps);
+                            path = result.path;
+                            brokenAfter = result.brokenAfter;
+                            allBroken = result.allBroken; // 全局策略下，若整體被迫放寬步驟數才連通，整條路徑都算破例
+                        } else {
+                            const result = buildRealShiftPath(allPts, maxShiftSteps);
+                            path = result.path;
+                            brokenAfter = result.brokenAfter;
+                        }
+
+                        // 把路徑拆成一段段：連續的「正常連接」合成一條實線 dataset，
+                        // 「破例連接」單獨拆成兩點一段的虛線 dataset，這樣才能局部套用不同線型。
+                        // allBroken 時，強制把每一段連接都當破例處理（全局策略的破例是整體性的）。
+                        let current = [];
+                        for (let i = 0; i < path.length; i++) {
+                            const pt = path[i];
+                            const isBrokenHere = allBroken || brokenAfter.has(i);
+                            current.push({ x: pt.x, y: pt.y, ring: pt.ring, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: false });
+                            if (isBrokenHere && i < path.length - 1) {
+                                if (current.length > 1) lineSegments.push(current);
+                                const nextPt = path[i + 1];
+                                dashedSegments.push([
+                                    { x: pt.x, y: pt.y, ring: pt.ring, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: false },
+                                    { x: nextPt.x, y: nextPt.y, ring: nextPt.ring, cog: nextPt.cog, crank: nextPt.crank, cogIndex: nextPt.cogIndex, configId: nextPt.configId, isExcluded: false }
+                                ]);
+                                current = [];
+                            }
+                        }
+                        // 只有長度 > 1 的累積才算有效實線段；單點沒有東西可畫，不當作線段
+                        if (current.length > 1) lineSegments.push(current);
+
+                        // 禁區點依然要顯示 X（跟其他模式一致），即使演算法選路時主動迴避
+                        allPts.filter(p => p.isExcluded).forEach(pt => {
+                            excludedPts.push({ x: pt.x, y: pt.y, ring: pt.ring, cog: pt.cog, crank: pt.crank, cogIndex: pt.cogIndex, configId: pt.configId, isExcluded: true });
+                        });
+
+                        const includedSeq = path.map((pt, i) => ({ rank: i, ring: pt.ring, cog: pt.cog, ratio: pt.ratio }));
+                        segments.push({ label: '', seq: includedSeq });
+
+                    } else {
+                        // 原始模式：各盤依飛輪原始順序連線，盤與盤之間天生就是獨立線段
+                        config.rings.forEach((ring, ringPos) => {
+                            const ringPts = allPts.filter(p => p.ringPos === ringPos);
+                            pushOrderedPoints(ringPts, lineSegments);
+
+                            const segSeq = ringPts.filter(p => !p.isExcluded)
+                                .map((pt, i) => ({ rank: i, ring: pt.ring, cog: pt.cog, ratio: pt.ratio }));
+                            const ringLabel = config.rings.length > 1 ? `${ring}T盤` : '';
+                            segments.push({ label: ringLabel, seq: segSeq });
+                        });
+                    }
+
+                    // 背景參考線（理想/實際模式才有內容）：中性灰色、細線、原尺寸點，先畫在底層當座標參考
+                    const REFERENCE_COLOR = '#888888';
+                    referenceSegments.forEach((segPts) => {
+                        const ds = buildDataset(`${config.name}（背景參考線，不列入圖例）`, segPts, REFERENCE_COLOR);
+                        ds.borderWidth = 1;
+                        ds.pointRadius = window.innerWidth < 768 ? 3 : 4;
+                        ds.pointHoverRadius = 6;
+                        ds.borderColor = 'rgba(150,150,150,0.5)';
+                        ds.backgroundColor = 'rgba(150,150,150,0.5)';
+                        ds._isReferenceLine = true;
+                        datasets.push(ds);
+                    });
+
+                    // 每條線段各自成一個 dataset；同一方案的多個線段共用同一顏色，
+                    // 只有第一段掛上圖例名稱，其餘段落名稱加註記讓圖例 filter 隱藏，避免圖例重複列出同名項目多次
+                    let firstLabelUsed = false;
+                    lineSegments.forEach((segPts) => {
+                        const label = !firstLabelUsed ? config.name : `${config.name}（延續線段，不列入圖例）`;
+                        firstLabelUsed = true;
+                        datasets.push(buildDataset(label, segPts, color));
+                    });
+
+                    // 破例路段：虛線 dataset，不列入圖例（跟正常線段同色，靠虛線區分）
+                    dashedSegments.forEach((segPts) => {
+                        const ds = buildDataset(`${config.name}（破例路段，不列入圖例）`, segPts, color);
+                        ds.borderDash = [6, 4];
+                        datasets.push(ds);
+                    });
+
+                    if (excludedPts.length > 0) {
+                        datasets.push({
+                            label: config.name + '（禁區，不列入圖例）',
+                            data: excludedPts,
+                            borderColor: color, backgroundColor: color,
+                            showLine: false, pointStyle: 'crossRot',
+                            pointRadius: window.innerWidth < 768 ? 6 : 8,
+                            pointHoverRadius: 10, borderWidth: 3,
+                            parsing: false,
+                            _isExclusionMarker: true
+                        });
+                    }
+
+                    jumpDataByConfig.push({ name: config.name, color, segments });
+                });
+
+                const ctx = document.getElementById('gearChart').getContext('2d');
+                if (myChart) myChart.destroy();
+
+                Chart.defaults.color = '#aaa';
+                Chart.defaults.borderColor = '#333';
+
+                const ySet = SCENARIOS[currentYMode];
+
+                myChart = new Chart(ctx, {
+                    type: 'scatter',
+                    data: { datasets: datasets },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'nearest', intersect: true },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    color: '#e0e0e0',
+                                    font: {size: window.innerWidth < 768 ? 12 : 14, weight: 'bold'},
+                                    boxWidth: window.innerWidth < 768 ? 12 : 40,
+                                    filter: (item) => !item.text.includes('不列入圖例')
+                                }
+                            },
+                            tooltip: { enabled: false, external: externalTooltipHandler }
+                        },
+                        scales: {
+                            x: {
+                                type: 'linear',
+                                min: 0,
+                                max: currentZoneWidth * 3,
+                                title: { display: true, text: `【X軸】飛輪實體齒數 (T)`, color: '#fff', font: {size: window.innerWidth < 768 ? 12 : 15} },
+                                ticks: {
+                                    stepSize: 5,
+                                    color: '#ccc',
+                                    font: { size: window.innerWidth < 768 ? 10 : 12 },
+                                    callback: function(value) {
+                                        let realVal = value;
+                                        let zoneIdx = 0;
+                                        if (value >= currentZoneWidth * 2) { realVal -= (currentZoneWidth * 2); zoneIdx = 2; }
+                                        else if (value >= currentZoneWidth) { realVal -= currentZoneWidth; zoneIdx = 1; }
+                                        if (realVal >= 0 && realVal < currentZoneWidth) {
+                                            if (realVal === 0 && zoneIdx > 0) return '';
+                                            return realVal.toFixed(0) + 'T';
+                                        }
+                                        return '';
+                                    }
+                                }
+                            },
+                            y: {
+                                type: 'linear',
+                                title: { display: true, text: `【Y軸】${ySet.title}`, color: '#fff', font: {size: window.innerWidth < 768 ? 12 : 15} },
+                                ticks: { color: '#ccc', font: { size: window.innerWidth < 768 ? 10 : 12 } }
+                            }
+                        }
+                    },
+                    plugins: [horizontalLinePlugin, zoneBackgroundPlugin, gearIndexLabelPlugin]
+                });
+
+                lastJumpData = jumpDataByConfig;
+                lastJumpThreshold = global.jumpThreshold;
+                if (document.getElementById('jumpOverlay').classList.contains('open')) {
+                    renderJumpChart(lastJumpData, lastJumpThreshold);
+                }
+
+            } catch (err) {
+                console.error('updateChart 發生錯誤:', err);
+                showError(err.message || '更新圖表時發生未知錯誤，請檢查輸入格式');
+            }
+        }
+
+        function renderJumpChart(jumpDataByConfig, threshold) {
+            const canvas = document.getElementById('jumpChart');
+            if (!canvas) return;
+
+            const labels = [];
+            const dataVals = [];
+            const barColors = [];
+            const warnFlags = [];
+
+            jumpDataByConfig.forEach(cfg => {
+                cfg.segments.forEach(seg => {
+                    const seq = seg.seq;
+                    const prefix = seg.label ? `${cfg.name}/${seg.label} ` : `${cfg.name} `;
+                    for (let i = 0; i < seq.length - 1; i++) {
+                        const a = seq[i], b = seq[i + 1];
+                        const jumpPct = Math.abs((b.ratio / a.ratio - 1) * 100);
+                        labels.push(`${prefix}第${i+1}→${i+2}檔`);
+                        dataVals.push(Number(jumpPct.toFixed(1)));
+                        const isWarn = jumpPct >= threshold;
+                        warnFlags.push(isWarn);
+                        barColors.push(isWarn ? '#ff9800' : cfg.color);
+                    }
+                });
+            });
+
+            const emptyHintId = 'jumpEmptyHint';
+            let hintEl = document.getElementById(emptyHintId);
+
+            if (labels.length === 0) {
+                if (jumpChart) { jumpChart.destroy(); jumpChart = null; }
+                if (!hintEl) {
+                    hintEl = document.createElement('div');
+                    hintEl.id = emptyHintId;
+                    hintEl.className = 'jump-empty-hint';
+                    hintEl.innerText = '目前沒有足夠的檔位資料可計算跳動（至少需要 2 個有效檔位）';
+                    canvas.parentElement.appendChild(hintEl);
+                }
+                canvas.style.display = 'none';
+                return;
+            } else if (hintEl) {
+                hintEl.remove();
+            }
+            canvas.style.display = 'block';
+
+            const minBarWidth = window.innerWidth < 768 ? 55 : 70;
+            document.getElementById('jumpChartInner').style.width = Math.max(labels.length * minBarWidth, 300) + 'px';
+
+            const ctx = canvas.getContext('2d');
+            if (jumpChart) jumpChart.destroy();
+
+            const warnTrianglePlugin = {
+                id: 'warnTriangle',
+                afterDatasetsDraw: (chart) => {
+                    const meta = chart.getDatasetMeta(0);
+                    const chartCtx = chart.ctx;
+                    meta.data.forEach((bar, idx) => {
+                        if (!warnFlags[idx]) return;
+                        const { x, y } = bar.getProps(['x', 'y'], true);
+                        chartCtx.save();
+                        chartCtx.fillStyle = '#ff9800';
+                        chartCtx.font = 'bold 16px sans-serif';
+                        chartCtx.textAlign = 'center';
+                        chartCtx.fillText('⚠', x, y - 8);
+                        chartCtx.restore();
+                    });
+                }
+            };
+
+            jumpChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: '相鄰檔位齒比跳動 (%)',
+                        data: dataVals,
+                        backgroundColor: barColors,
+                        borderRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (item) => `跳動：${item.raw}%${warnFlags[item.dataIndex] ? '（超過警戒值）' : ''}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#ccc', font: { size: 10 }, maxRotation: 60, minRotation: 45, autoSkip: false }
+                        },
+                        y: {
+                            title: { display: true, text: '跳動百分比 (%)', color: '#fff' },
+                            ticks: { color: '#ccc' },
+                            beginAtZero: true
+                        }
+                    }
+                },
+                plugins: [warnTrianglePlugin]
+            });
+        }
+
+        function saveToLocalStorage(configs, global) {
+            const maxShiftSteps = document.getElementById('maxShiftSteps').value;
+            const data = {
+                yMode: currentYMode,
+                connectMode: currentConnectMode,
+                shiftStrategy: currentShiftStrategy,
+                maxShiftSteps: maxShiftSteps,
+                global: global,
+                c1: { name: configs[0].name, rings: document.getElementById('rings1').value, cogs: document.getElementById('cogs1').value, crank: configs[0].crank, crossBan: configs[0].crossBan, tireCircMm: document.getElementById('tireCirc1').value },
+                c2: { name: configs[1].name, rings: document.getElementById('rings2').value, cogs: document.getElementById('cogs2').value, crank: configs[1].crank, crossBan: configs[1].crossBan, tireCircMm: document.getElementById('tireCirc2').value },
+                c3: { name: configs[2].name, rings: document.getElementById('rings3').value, cogs: document.getElementById('cogs3').value, crank: configs[2].crank, crossBan: configs[2].crossBan, tireCircMm: document.getElementById('tireCirc3').value }
+            };
+            localStorage.setItem('gearToolConfig', JSON.stringify(data));
+        }
+
+        function loadFromConfigData(data) {
+            if (!data) return;
+            if (data.global) {
+                document.getElementById('targetRpm').value = data.global.targetRpm || 90;
+                document.getElementById('targetSpeed').value = data.global.targetSpeed || 30;
+                document.getElementById('jumpThreshold').value = data.global.jumpThreshold || 20;
+            }
+            for(let i=1; i<=3; i++) {
+                const conf = data[`c${i}`];
+                if(conf) {
+                    document.getElementById(`name${i}`).value = conf.name;
+                    document.getElementById(`rings${i}`).value = conf.rings;
+                    document.getElementById(`cogs${i}`).value = conf.cogs;
+                    document.getElementById(`crank${i}`).value = conf.crank;
+                    if (typeof conf.crossBan !== 'undefined') {
+                        document.getElementById(`crossBan${i}`).value = conf.crossBan;
+                    }
+                    // 舊版存檔可能沒有各方案獨立輪徑（當時是全局 data.global.tireCirc），
+                    // 若新欄位缺失則退回舊版全局值，讓舊設定檔也能平滑升級
+                    if (typeof conf.tireCircMm !== 'undefined') {
+                        document.getElementById(`tireCirc${i}`).value = conf.tireCircMm;
+                    } else if (data.global && typeof data.global.tireCirc === 'number') {
+                        document.getElementById(`tireCirc${i}`).value = Math.round(data.global.tireCirc * 1000);
+                    }
+                    syncWheelPresetFromCirc(i);
+                }
+            }
+            if (data.yMode && SCENARIOS[data.yMode]) {
+                selectScenario(data.yMode);
+            }
+            if (typeof data.maxShiftSteps !== 'undefined') {
+                document.getElementById('maxShiftSteps').value = data.maxShiftSteps;
+            }
+            if (data.shiftStrategy && ['greedy', 'global'].includes(data.shiftStrategy)) {
+                selectShiftStrategy(data.shiftStrategy);
+            }
+            if (data.connectMode && ['original', 'ideal', 'real'].includes(data.connectMode)) {
+                selectConnectMode(data.connectMode);
+            }
+        }
+
+        function exportConfig() {
+            try {
+                const dataStr = localStorage.getItem('gearToolConfig');
+                if(!dataStr) return alert('沒有可匯出的設定，請先按一次「套用設定並更新圖表」！');
+                const blob = new Blob([dataStr], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = "gear_config.json";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                alert('匯出失敗：' + err.message);
+            }
+        }
+
+        function importConfig(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    loadFromConfigData(JSON.parse(e.target.result));
+                    updateChart();
+                } catch (err) { alert('設定檔格式錯誤：' + err.message); }
+                event.target.value = '';
+            };
+            reader.onerror = function() { alert('讀取檔案失敗'); };
+            reader.readAsText(file);
+        }
+
+        let lastWindowWidth = window.innerWidth;
+        window.addEventListener('resize', () => {
+            if (window.innerWidth !== lastWindowWidth) {
+                lastWindowWidth = window.innerWidth;
+                if(myChart) updateChart();
+            }
+        });
+
+        window.onload = () => {
+            document.getElementById('scenarioHint').innerText = SCENARIOS['ratio'].hint;
+            populateWheelPresets();
+            try {
+                const savedData = localStorage.getItem('gearToolConfig');
+                if (savedData) {
+                    loadFromConfigData(JSON.parse(savedData));
+                }
+            } catch (e) {
+                console.warn('讀取先前設定失敗，改用預設值:', e);
+            }
+            updateChart();
+        };
+    </script>
+</body>
+</html>
