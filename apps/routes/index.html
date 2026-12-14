@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公共單車路線指南 ｜ web-bike-toolkit</title>
+    <style>
+/* __WBT_THEME_CSS__ */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--wbt-bg-base);
+            color: var(--wbt-text-primary);
+            font-family: var(--wbt-font-sans);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .routes-wrap {
+            width: 100%;
+            padding: 20px 20px 64px;
+        }
+        .routes-hero {
+            background: linear-gradient(135deg, #131c2a 0%, #1e293b 100%);
+            border: 1px solid var(--wbt-border);
+            border-radius: 14px;
+            padding: 22px 24px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .routes-hero h1 {
+            font-size: clamp(22px, 3vw, 30px);
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        .routes-hero p {
+            color: var(--wbt-text-secondary);
+            font-size: 13.5px;
+            max-width: 72ch;
+        }
+        .routes-stats {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .r-stat {
+            background: var(--wbt-bg-surface);
+            border: 1px solid var(--wbt-border);
+            border-radius: 10px;
+            padding: 8px 14px;
+            text-align: center;
+        }
+        .r-stat .n {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--wbt-accent-cyan);
+        }
+        .r-stat .l {
+            font-size: 11px;
+            color: var(--wbt-text-muted);
+        }
+        .routes-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: var(--wbt-bg-surface);
+            border: 1px solid var(--wbt-border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+        }
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            appearance: none;
+            border: 1px solid var(--wbt-border);
+            background: var(--wbt-bg-card);
+            color: var(--wbt-text-secondary);
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .filter-btn:hover {
+            color: #fff;
+            border-color: var(--wbt-accent);
+        }
+        .filter-btn.active {
+            background: rgba(59, 130, 246, 0.22);
+            border-color: var(--wbt-accent);
+            color: #fff;
+        }
+        .r-select, .r-search {
+            background: var(--wbt-bg-base);
+            border: 1px solid var(--wbt-border);
+            color: var(--wbt-text-primary);
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+        }
+        .r-search {
+            min-width: 240px;
+            flex: 0 1 320px;
+        }
+        .routes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+            gap: 16px;
+            align-items: stretch;
+        }
+        .r-card {
+            background: var(--wbt-bg-card);
+            border: 1px solid var(--wbt-border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .r-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .r-level {
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+        .lvl-L1 { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+        .lvl-L2 { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+        .lvl-L3 { background: rgba(249, 115, 22, 0.16); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.45); }
+        .lvl-L4 { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+        .r-region {
+            font-size: 12px;
+            color: var(--wbt-text-secondary);
+        }
+        .r-card h2 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #fff;
+        }
+        .r-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .r-metric {
+            background: var(--wbt-bg-surface);
+            border: 1px solid var(--wbt-border);
+            border-radius: 8px;
+            padding: 8px 10px;
+        }
+        .r-metric .k {
+            font-size: 11px;
+            color: var(--wbt-text-muted);
+        }
+        .r-metric .v {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--wbt-accent-cyan);
+            font-family: var(--wbt-font-mono);
+        }
+        .r-endpoints {
+            background: var(--wbt-bg-surface);
+            border: 1px solid var(--wbt-border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 13px;
+            color: var(--wbt-text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .r-endpoints b {
+            color: var(--wbt-text-primary);
+        }
+        .r-section-h {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--wbt-accent-cyan);
+            margin-bottom: 4px;
+        }
+        .r-list {
+            padding-left: 18px;
+            font-size: 13px;
+            color: var(--wbt-text-secondary);
+        }
+        .r-list li {
+            margin-bottom: 4px;
+        }
+        .r-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .r-tag {
+            font-size: 11.5px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--wbt-bg-surface);
+            border: 1px solid var(--wbt-border);
+            color: var(--wbt-text-secondary);
+        }
+        .r-actions {
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px solid var(--wbt-border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .r-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 11px;
+            border-radius: 7px;
+            border: 1px solid var(--wbt-border);
+            background: var(--wbt-bg-surface);
+            color: var(--wbt-text-primary);
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+        .r-link-btn:hover {
+            border-color: var(--wbt-accent-cyan);
+            color: var(--wbt-accent-cyan);
+        }
+        .r-schema-note {
+            margin-top: 22px;
+            background: var(--wbt-bg-surface);
+            border: 1px solid var(--wbt-border);
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-size: 12.5px;
+            color: var(--wbt-text-secondary);
+        }
+        @media (max-width: 768px) {
+            .routes-wrap { padding: 12px 12px 48px; }
+            .routes-grid { grid-template-columns: 1fr; }
+            .r-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .r-search { width: 100%; flex: 1 1 100%; }
+        }
+    </style>
+</head>
+<body>
+<!-- __WBT_NAV__ -->
+<main class="routes-wrap">
+    <section class="routes-hero">
+        <div>
+            <h1>🗺️ 公共單車路線指南（結構化路線庫）</h1>
+            <p>彙整適合平路巡航、爬坡測試與休閒騎乘的公開單車路線（僅含公開起訖點、里程、爬升、鋪面與注意事項，不含任何私人位置資訊）。</p>
+        </div>
+        <div class="routes-stats">
+            <div class="r-stat">
+                <div class="n" id="statCount">0</div>
+                <div class="l">收錄路線</div>
+            </div>
+            <div class="r-stat">
+                <div class="n" id="statRegions">0</div>
+                <div class="l">涵蓋縣市</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="routes-toolbar">
+        <div class="filter-group">
+            <button class="filter-btn active" data-lvl="all" type="button">全部難度</button>
+            <button class="filter-btn" data-lvl="L1" type="button">🟢 Level 1 平路專道</button>
+            <button class="filter-btn" data-lvl="L2" type="button">🟡 Level 2 緩坡市區</button>
+            <button class="filter-btn" data-lvl="L3" type="button">🟠 Level 3 經典爬坡</button>
+            <button class="filter-btn" data-lvl="L4" type="button">🔴 Level 4 長距挑戰</button>
+            <select id="regionSelect" class="r-select" aria-label="篩選縣市">
+                <option value="all">全部地區</option>
+            </select>
+        </div>
+        <input type="text" id="routeSearch" class="r-search" placeholder="搜尋路線名稱、區域、鋪面或特色…">
+    </section>
+
+    <section class="routes-grid" id="routesGrid"></section>
+
+    <section class="r-schema-note">
+        <b>📌 路線資料擴充方式：</b>本頁資料由 <code>apps/routes/data/routes_data.json</code> 驅動，每條路線採用公開起訖地標與客觀坡度／里程欄位管理；新增公開路線後執行 <code>python3 scripts/build_all.py</code> 即可自動渲染卡片與篩選索引。
+    </section>
+</main>
+<script>
+const ROUTES_DATA = __ROUTES_DATA__;
+
+(function () {
+    var activeLevel = 'all';
+    var regionEl = document.getElementById('regionSelect');
+    var searchEl = document.getElementById('routeSearch');
+    var gridEl = document.getElementById('routesGrid');
+
+    var regions = [];
+    ROUTES_DATA.forEach(function (r) {
+        if (r.region && regions.indexOf(r.region) === -1) regions.push(r.region);
+    });
+    regions.forEach(function (reg) {
+        var opt = document.createElement('option');
+        opt.value = reg;
+        opt.textContent = reg;
+        regionEl.appendChild(opt);
+    });
+
+    document.getElementById('statCount').textContent = String(ROUTES_DATA.length);
+    document.getElementById('statRegions').textContent = String(regions.length);
+
+    function renderRoutes() {
+        var reg = regionEl.value;
+        var q = (searchEl.value || '').trim().toLowerCase();
+        var filtered = ROUTES_DATA.filter(function (r) {
+            if (activeLevel !== 'all' && r.level !== activeLevel) return false;
+            if (reg !== 'all' && r.region !== reg) return false;
+            if (q) {
+                var hay = [r.name, r.region, (r.districts || []).join(' '), r.surface, r.startPoint, r.endPoint, (r.highlights || []).join(' ')].join(' ').toLowerCase();
+                if (hay.indexOf(q) === -1) return false;
+            }
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            gridEl.innerHTML = '<div style="grid-column:1/-1;padding:36px;text-align:center;color:var(--wbt-text-muted);border:1px dashed var(--wbt-border);border-radius:12px;">沒有符合目前篩選條件的路線。</div>';
+            return;
+        }
+
+        gridEl.innerHTML = filtered.map(function (r) {
+            var mapBtns = (r.mapLinks || []).map(function (m) {
+                return '<a class="r-link-btn" href="' + m.url + '" target="_blank" rel="noopener">📍 ' + m.label + ' ↗</a>';
+            }).join('');
+            var refBtns = (r.references || []).map(function (ref) {
+                return '<a class="r-link-btn" href="' + ref.url + '" target="_blank" rel="noopener">🌐 ' + ref.label + ' ↗</a>';
+            }).join('');
+            var gearHref = '../gear-calc/index.html?scenario=speed&name=' + encodeURIComponent(r.name.split('（')[0] + ' 巡航設定');
+
+            return '<article class="r-card">' +
+                '<div class="r-card-top">' +
+                    '<span class="r-level lvl-' + r.level + '">' + r.levelLabel + '</span>' +
+                    '<span class="r-region">' + r.region + ' · ' + (r.districts || []).join(' / ') + '</span>' +
+                '</div>' +
+                '<h2>' + r.name + '</h2>' +
+                '<div class="r-metrics">' +
+                    '<div class="r-metric"><div class="k">單程距離</div><div class="v">' + r.distanceKm + ' km</div></div>' +
+                    '<div class="r-metric"><div class="k">總爬升</div><div class="v">+' + r.elevationM + ' m</div></div>' +
+                    '<div class="r-metric"><div class="k">平均坡度</div><div class="v">' + r.avgGradePct + '%</div></div>' +
+                    '<div class="r-metric"><div class="k">最大坡度</div><div class="v">' + r.maxGradePct + '%</div></div>' +
+                '</div>' +
+                '<div class="r-endpoints">' +
+                    '<div><b>起點：</b>' + r.startPoint + '</div>' +
+                    '<div><b>終點：</b>' + r.endPoint + '</div>' +
+                    '<div><b>鋪面：</b>' + r.surface + '</div>' +
+                    (r.distanceNote ? '<div><b>備註：</b>' + r.distanceNote + '</div>' : '') +
+                '</div>' +
+                '<div><div class="r-section-h">路線特色</div><ul class="r-list">' + (r.highlights || []).map(function (h) { return '<li>' + h + '</li>'; }).join('') + '</ul></div>' +
+                '<div><div class="r-section-h">騎乘建議與齒比參考</div><ul class="r-list"><li>' + r.recommendedGearHint + '</li>' + (r.cautions || []).map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul></div>' +
+                '<div class="r-tags">' + (r.bikeSuitability || []).map(function (b) { return '<span class="r-tag">🚲 ' + b + '</span>'; }).join('') + '</div>' +
+                '<div class="r-actions">' + mapBtns + refBtns + '<a class="r-link-btn" href="' + gearHref + '">⚙️ 齒比試算 →</a></div>' +
+            '</article>';
+        }).join('');
+    }
+
+    document.querySelectorAll('.filter-btn[data-lvl]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            activeLevel = btn.getAttribute('data-lvl');
+            document.querySelectorAll('.filter-btn[data-lvl]').forEach(function (b) {
+                b.classList.toggle('active', b === btn);
+            });
+            renderRoutes();
+        });
+    });
+    regionEl.addEventListener('change', renderRoutes);
+    searchEl.addEventListener('input', renderRoutes);
+
+    renderRoutes();
+})();
+</script>
+</body>
+</html>

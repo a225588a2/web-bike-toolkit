@@ -682,14 +682,16 @@ const toolkitPages = [
     path.join('gear-calc', 'index.html'),
     path.join('fitting', 'index.html'),
     path.join('fitting', 'principles.html'),
-    path.join('fitting', 'geometry.html')
+    path.join('fitting', 'geometry.html'),
+    path.join('maintenance', 'index.html'),
+    path.join('routes', 'index.html')
 ];
 toolkitPages.forEach(p => {
     assert(fs.existsSync(p), `Missing built toolkit page: ${p}`);
 });
 assert(fs.existsSync(path.join('assets', 'vendor', 'chart.umd.min.js')), 'Missing local Chart.js bundle');
 assert(fs.existsSync(path.join('shared', 'bike_specs.js')), 'Missing shared/bike_specs.js');
-console.log('[PASS] Test 31: All 6 built HTML pages and local vendor/shared assets verified');
+console.log('[PASS] Test 31: All 8 built HTML pages and local vendor/shared assets verified');
 
 // Test 32: Zero unresolved placeholders, zero Claude artifact dead links, zero external JS/CSS CDNs
 const forbiddenPatterns = [
@@ -699,6 +701,7 @@ const forbiddenPatterns = [
     /__ROOT__/,
     /__SERIES_DATA__/,
     /__SHOPS_DATA__/,
+    /__ROUTES_DATA__/,
     /claude\.ai\/artifact/i,
     /cdn\.jsdelivr\.net/i,
     /fonts\.googleapis\.com/i
@@ -789,6 +792,22 @@ assert.strictEqual(gearEls['sysInfo1'].innerText, '(單盤+內3, 2速)');
 assert.strictEqual(gearEls['name1'].value, 'Brompton S01');
 console.log('[PASS] Test 36: gear-calc runtime internal hub expansion & query param ingestion verified');
 
+// Test 37: Validate maintenance & routes pages syntax, data schema, and privacy guardrails
+const maintHtml = fs.readFileSync(path.join('maintenance', 'index.html'), 'utf8');
+assert(maintHtml.includes('SRAM DUB') && maintHtml.includes('Shimano Hollowtech II'), 'maintenance must include system-specific crank torque warnings');
+assert(maintHtml.includes('wbt_maint_chk'), 'maintenance must persist SOP checklist');
+const maintScript = maintHtml.match(/<script>([\s\S]*?)<\/script>/i);
+assert(maintScript, 'maintenance missing inline script');
+new vm.Script(maintScript[1], { filename: 'maintenance/inline.js' });
+
+const routesHtml = fs.readFileSync(path.join('routes', 'index.html'), 'utf8');
+assert(routesHtml.includes('桃林鐵馬道'), 'routes must include Taolin Bikeway');
+assert(!/61號|家門口/.test(routesHtml), 'routes must NOT contain any private home address info');
+const routesScript = routesHtml.match(/<script>([\s\S]*?)<\/script>/i);
+assert(routesScript, 'routes missing inline script');
+new vm.Script(routesScript[1], { filename: 'routes/inline.js' });
+console.log('[PASS] Test 37: maintenance SOPs, torque safety, and public routes privacy & JS syntax verified');
+
 console.log('================================================================');
-console.log('=== ALL 36 DEEP VERIFICATION TESTS PASSED WITH 100% SUCCESS! ===');
+console.log('=== ALL 37 DEEP VERIFICATION TESTS PASSED WITH 100% SUCCESS! ===');
 console.log('================================================================');

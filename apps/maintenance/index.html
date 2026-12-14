@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>硬體維護 SOP 與規格速查 ｜ web-bike-toolkit</title>
+    <style>
+/* __WBT_THEME_CSS__ */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--wbt-bg-base);
+            color: var(--wbt-text-primary);
+            font-family: var(--wbt-font-sans);
+            line-height: 1.65;
+            min-height: 100vh;
+        }
+        .maint-wrap {
+            width: 100%;
+            padding: 20px 20px 64px;
+        }
+        .maint-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            background: linear-gradient(135deg, #131c2a 0%, #1e293b 100%);
+            border: 1px solid var(--wbt-border);
+            border-radius: 14px;
+            padding: 22px 24px;
+            margin-bottom: 18px;
+        }
+        .maint-header h1 {
+            font-size: clamp(22px, 3vw, 30px);
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        .maint-header p {
+            color: var(--wbt-text-secondary);
+            font-size: 13.5px;
+            max-width: 72ch;
+        }
+        .maint-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            background: var(--wbt-bg-surface);
+            border: 1px solid var(--wbt-border);
+            border-radius: 10px;
+            padding: 12px 16px;
+        }
+        .cat-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .cat-btn {
+            appearance: none;
+            border: 1px solid var(--wbt-border);
+            background: var(--wbt-bg-card);
+            color: var(--wbt-text-secondary);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .cat-btn:hover {
+            color: #fff;
+            border-color: var(--wbt-accent);
+        }
+        .cat-btn.active {
+            background: rgba(59, 130, 246, 0.22);
+            border-color: var(--wbt-accent);
+            color: #fff;
+        }
+        .search-box {
+            min-width: 260px;
+            flex: 0 1 340px;
+            background: var(--wbt-bg-base);
+            border: 1px solid var(--wbt-border);
+            color: var(--wbt-text-primary);
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            outline: none;
+        }
+        .search-box:focus {
+            border-color: var(--wbt-accent-cyan);
+        }
+        .maint-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+            gap: 16px;
+            align-items: start;
+        }
+        .m-card {
+            background: var(--wbt-bg-card);
+            border: 1px solid var(--wbt-border);
+            border-radius: 12px;
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .m-card.hidden {
+            display: none;
+        }
+        .m-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid var(--wbt-border);
+            padding-bottom: 10px;
+        }
+        .m-card-head h2 {
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+        }
+        .m-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 999px;
+            border: 1px solid var(--wbt-border);
+            color: var(--wbt-accent-cyan);
+            background: rgba(56, 189, 248, 0.1);
+            white-space: nowrap;
+        }
+        .m-card h3 {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--wbt-accent-cyan);
+            margin-top: 6px;
+        }
+        .m-card ul, .m-card ol {
+            padding-left: 20px;
+            font-size: 13.5px;
+            color: var(--wbt-text-secondary);
+        }
+        .m-card li {
+            margin-bottom: 6px;
+        }
+        .m-card strong, .m-card b {
+            color: var(--wbt-text-primary);
+        }
+        .callout {
+            border-left: 3px solid var(--wbt-accent-amber);
+            background: rgba(245, 158, 11, 0.1);
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #fde68a;
+        }
+        .callout.info {
+            border-color: var(--wbt-accent-cyan);
+            background: rgba(56, 189, 248, 0.1);
+            color: #bae6fd;
+        }
+        .chk-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 5px 8px;
+            border-radius: 6px;
+            background: var(--wbt-bg-surface);
+            border: 1px solid var(--wbt-border);
+            font-size: 13px;
+            color: var(--wbt-text-secondary);
+            cursor: pointer;
+        }
+        .chk-item input {
+            margin-top: 4px;
+            accent-color: var(--wbt-accent);
+        }
+        .chk-item.done {
+            opacity: 0.65;
+            text-decoration: line-through;
+        }
+        .torque-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .torque-table th, .torque-table td {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--wbt-border);
+            vertical-align: top;
+        }
+        .torque-table th {
+            color: var(--wbt-accent-cyan);
+            font-size: 12px;
+            background: var(--wbt-bg-surface);
+        }
+        .torque-val {
+            font-family: var(--wbt-font-mono);
+            font-weight: 700;
+            color: #34d399;
+            white-space: nowrap;
+        }
+        .empty-hint {
+            display: none;
+            padding: 36px;
+            text-align: center;
+            color: var(--wbt-text-muted);
+            background: var(--wbt-bg-surface);
+            border: 1px dashed var(--wbt-border);
+            border-radius: 12px;
+            margin-top: 12px;
+        }
+        @media (max-width: 768px) {
+            .maint-wrap { padding: 12px 12px 48px; }
+            .maint-grid { grid-template-columns: 1fr; }
+            .search-box { width: 100%; flex: 1 1 100%; }
+        }
+    </style>
+</head>
+<body>
+<!-- __WBT_NAV__ -->
+<main class="maint-wrap">
+    <section class="maint-header">
+        <div>
+            <h1>🔧 硬體維護 SOP 與規格速查</h1>
+            <p>彙整傳動調校、滾珠花鼓保養、棘輪座拆卸、輻條校輪與零件扭力基準，所有數值與方向皆經實務驗證並標明適用系統邊界。</p>
+        </div>
+        <button class="cat-btn" id="resetChecklistBtn" type="button">↺ 重置本頁檢核勾選</button>
+    </section>
+
+    <section class="maint-toolbar">
+        <div class="cat-tabs" id="catTabs">
+            <button class="cat-btn active" data-cat="all" type="button">全部項目</button>
+            <button class="cat-btn" data-cat="drivetrain" type="button">⚙️ 傳動與變速調校</button>
+            <button class="cat-btn" data-cat="wheelset" type="button">🚲 輪組與花鼓保養</button>
+            <button class="cat-btn" data-cat="torque" type="button">🔩 扭力與安全規範</button>
+        </div>
+        <input type="text" id="maintSearch" class="search-box" placeholder="搜尋關鍵字：H螺絲、11mm、DUB、死目、預壓…">
+    </section>
+
+    <section class="maint-grid" id="maintGrid">
+
+        <article class="m-card" data-cat="drivetrain">
+            <div class="m-card-head">
+                <h2>後變速器 H / L / B 螺絲標準調校 SOP</h2>
+                <span class="m-badge">傳動調校</span>
+            </div>
+            <div class="callout info">調整順序請依序進行（步驟 1 → 4），可點擊下方步驟追蹤進度。</div>
+            <label class="chk-item"><input type="checkbox" data-chk="hlb-1"><span><b>1. H 螺絲（高位限位）</b>：變速線完全放鬆、鏈條位於最小飛輪時，調整 H 螺絲使上導輪中心線與最小飛輪外緣對齊（部分新款 Shimano 11/12 速請依原廠手冊對齊齒尖）。</span></label>
+            <label class="chk-item"><input type="checkbox" data-chk="hlb-2"><span><b>2. 鎖線與張力微調（Indexing）</b>：微調螺絲順時針鎖到底再退回 2 圈後拉直鎖緊變速線。進一檔測試：<b>上不去→逆時針增加張力</b>；<b>跳過頭／異音→順時針減少張力</b>，每次微調 <b>1/4 圈</b>。</span></label>
+            <label class="chk-item"><input type="checkbox" data-chk="hlb-3"><span><b>3. L 螺絲（低位限位）</b>：切至最大飛輪（最輕檔），調整 L 螺絲使上導輪精確對齊最大飛輪；務必用手向內輕推變速器擺臂，確認鏈條<b>不會掉入輻條</b>。</span></label>
+            <label class="chk-item"><input type="checkbox" data-chk="hlb-4"><span><b>4. B 螺絲（B-Tension 張力）</b>：維持最大飛輪位置，調整上導輪齒尖與最大飛輪齒尖間距。<b>傳統 8/9/10 速參考 5–6 mm</b>；現代 11/12 速或大飛輪（42T–51T）請改依原廠 B-gap 量規／背板刻度為準。</span></label>
+        </article>
+
+        <article class="m-card" data-cat="drivetrain">
+            <div class="m-card-head">
+                <h2>傳動異音、跳齒與正負齒規格診斷</h2>
+                <span class="m-badge">故障排除</span>
+            </div>
+            <h3>常見踩踏頓挫／變速異常排查</h3>
+            <ul>
+                <li><b>死目（Stiff Link）</b>：特定關節卡死造成規律跳齒；雙手握住該節前後，左右橫向輕扳彈壓使其活動順暢。</li>
+                <li><b>齒盤／飛輪鯊魚齒磨損</b>：齒尖呈尖銳倒鉤狀即表示過度磨損，更換新鏈條時常伴隨跳齒，需一併換新。</li>
+                <li><b>導板穿線錯誤</b>：打鏈重裝時鏈條誤跨過變速器導板中間的金屬擋板，會產生持續金屬摩擦聲。</li>
+                <li><b>高檔順、低檔不順（或局部失準）</b>：多為變速外線管內部生鏽阻滯，或後變速器勾爪（Hanger）微歪斜。</li>
+            </ul>
+            <h3>單盤正負齒與 BCD 規格</h3>
+            <ul>
+                <li><b>Narrow-Wide 正負齒盤</b>：以一厚一薄齒形咬合鏈條內外鏈片間隙，無須前變導鏈即可大幅降低掉鏈機率（搭配帶離合器 Shadow RD+ 後變效果更佳）。</li>
+                <li><b>BCD（Bolt Circle Diameter）</b>：鎖固螺絲孔圓心直徑，公路車五孔常見 <b>110 BCD / 130 BCD</b>，四孔常見 110 BCD；改單盤卸除多盤護蓋後常需換用短螺絲或墊片。</li>
+            </ul>
+        </article>
+
+        <article class="m-card" data-cat="drivetrain">
+            <div class="m-card-head">
+                <h2>改裝／大保養後分階路試檢核清單</h2>
+                <span class="m-badge">上路驗收</span>
+            </div>
+            <div class="callout info">剛完成變速、煞車或輪組維修時，建議先在安全平緩路段完成以下三階測試再遠征：</div>
+            <label class="chk-item"><input type="checkbox" data-chk="road-1"><span><b>1. 平路熱身檢查（前 5–15 分鐘）</b>：確認龍頭／座管／輪軸快拆或貫通軸鎖緊無異音，在安全速度下逐檔切換檢查有無跳齒或異音。</span></label>
+            <label class="chk-item"><input type="checkbox" data-chk="road-2"><span><b>2. 爬坡最輕檔限位測試</b>：上坡切至最大飛輪並重踩，確認 L 螺絲限位可靠、不掉鏈、大盤／飛輪不磨前變或後叉。</span></label>
+            <label class="chk-item"><input type="checkbox" data-chk="road-3"><span><b>3. 下坡煞車手感與磨合</b>：採間歇點煞測試制動距離與手感，碟煞需完成漸進式煞車皮／碟盤磨合（Bed-in），確認無偏磨異響。</span></label>
+        </article>
+
+        <article class="m-card" data-cat="wheelset">
+            <div class="m-card-head">
+                <h2>700C 輪組選購相容規格防呆對照</h2>
+                <span class="m-badge">輪組規格</span>
+            </div>
+            <h3>選購新輪組前必核對 4 項規格</h3>
+            <ul>
+                <li><b>輪徑 ETRTO 規格</b>：公路常見 700C 即 <b>622mm</b>（務必區分框內寬與外胎寬度相容性）。</li>
+                <li><b>煞車界面（不可混用）</b>：<b>圈煞（Rim Brake）</b>輪框須具金屬車削煞車邊；<b>碟煞（Disc Brake）</b>須核對 6-bolt 六釘或 Centerlock 中央鎖入。</li>
+                <li><b>花鼓開檔（O.L.D.）與軸心</b>：圈煞快拆公路車標準為<b>前 100mm / 後 130mm QR</b>；碟煞貫通軸主流為<b>前 12×100mm / 後 12×142mm</b>。</li>
+                <li><b>棘輪座（Freehub）</b>：Shimano HG 8/9/10 速與 11/12 速公路棘輪座寬度不同（11 速座裝 8–10 速飛輪需加 <b>1.85mm 墊片</b>；SRAM XDR、Shimano Micro Spline 與 Campagnolo 各自獨立）。</li>
+            </ul>
+        </article>
+
+        <article class="m-card" data-cat="wheelset">
+            <div class="m-card-head">
+                <h2>傳統滾珠花鼓保養與迫緊（Jamming）SOP</h2>
+                <span class="m-badge">花鼓保養</span>
+            </div>
+            <ul>
+                <li><b>單側鎖死原則</b>：先鎖緊右側（傳動側）軸擋與鎖緊螺帽，<b>所有軸向間隙與預壓微調一律在左側（非傳動側）進行</b>。</li>
+                <li><b>鋼珠與潤滑</b>：傳統 Shimano 系公路後輪花鼓常見左右珠碗各 <b>9 顆 1/4 吋</b> 鋼珠（實際顆數仍依各型號為準），塗抹足量耐水黃油。</li>
+                <li><b>迫緊工具</b>：以薄型花鼓扳手（Cone Wrench，後輪常見 15mm、前輪常見 13/15mm）固定內側錐形軸擋，外側一般扳手（常見 17mm）反向鎖緊螺帽，每次以 <b>1/16～1/8 圈</b>微調。</li>
+            </ul>
+            <div class="callout">
+                <b>快拆（QR）花鼓預壓關鍵：</b>拆下輪組時，應調整至「軸心轉動極順暢、僅存極微幾乎不可察覺的小間隙」。上車鎖緊快拆桿會微幅壓縮中空軸心，剛好把這絲間隙壓到零；若拆下時就調到完全緊繃，上車鎖快拆後反而會過緊傷珠碗！
+            </div>
+        </article>
+
+        <article class="m-card" data-cat="wheelset">
+            <div class="m-card-head">
+                <h2>棘輪座壞點診斷與拆卸工具／方向陷阱</h2>
+                <span class="m-badge">棘輪座維修</span>
+            </div>
+            <h3>故障判斷</h3>
+            <ul>
+                <li>空轉棘輪座時若有明顯卡頓、顆粒震動感或金屬碎屑聲，多為內部軌道麻點（Pitting）或棘爪彈簧斷裂，建議整顆更換。</li>
+            </ul>
+            <h3>拆卸內六角尺寸與方向（最易出錯處）</h3>
+            <ul>
+                <li><b>Shimano 原廠花鼓</b>：多數傳統 QR 結構由<b>右側（傳動側）</b>插入 <b>10mm 內六角</b>（部分新款／貫通軸型號為 14mm 或 15mm），<b>逆時針鬆開</b>。</li>
+                <li><b>部分相容／OEM 代工花鼓</b>：有些花鼓採用罕見的 <b>11mm</b> 或 <b>12mm</b> 長柄內六角。</li>
+            </ul>
+            <div class="callout">
+                <b>轉向防呆提醒：</b>務必先確認螺絲是由右側鎖入還是左側鎖入！若是右側右旋螺牙，改從左側穿過花鼓內部去轉同一顆螺絲時，從左側看的鬆開方向會變成<b>順時針</b>；只有原本就從左側獨立攻牙鎖入的 OEM 結構才是左側逆時針鬆開。
+            </div>
+        </article>
+
+        <article class="m-card" data-cat="wheelset">
+            <div class="m-card-head">
+                <h2>後輪輻條不對稱定律與偏擺校正 SOP</h2>
+                <span class="m-badge">輪組校輪</span>
+            </div>
+            <ul>
+                <li><b>傳動側輻條較短／張力較高</b>：後輪右側需閃避卡式飛輪，法蘭傘角較直，因此<b>傳動側輻條長度通常比左側短約 2mm</b>，且張力顯著高於非傳動側。</li>
+                <li><b>高壓襯帶（Rim Tape）</b>：拆換胎或修補內凹孔時應確認襯帶完好無位移，避免高壓內胎膨脹被輻條孔邊緣刺破。</li>
+                <li><b>偏擺校正方向（無歧義視角）</b>：
+                    <ul>
+                        <li>使用輻條扳手、<b>由輪框外側（輪胎面）往花鼓軸心看</b>銅頭時：<b>逆時針＝鎖緊</b>（拉向該側），<b>順時針＝放鬆</b>。</li>
+                        <li>（若拆下外胎從輪框內槽正對銅頭一字槽往下看，則與一般螺絲相同為順時針鎖緊。）</li>
+                    </ul>
+                </li>
+                <li><b>微調節奏</b>：輪框偏左時，放鬆左側輻條、鎖緊右側輻條，每次以 <b>1/4 圈</b>微調並適時按壓輪圈釋放應力。</li>
+            </ul>
+        </article>
+
+        <article class="m-card" data-cat="torque" style="grid-column: 1 / -1;">
+            <div class="m-card-head">
+                <h2>🔩 常見單車零件鎖附扭力速查表（系統限定版）</h2>
+                <span class="m-badge">安全規範</span>
+            </div>
+            <div class="callout">
+                <b>安全總則：</b>一律優先以零件本體雷雕或原廠技術手冊標示為準；碳纖維管件嚴禁超過上限並建議塗抹碳纖止滑劑（Carbon Grip）。
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="torque-table">
+                    <thead>
+                        <tr>
+                            <th>部位 / 零件系統</th>
+                            <th>建議扭力範圍</th>
+                            <th>系統別限制與施工備註</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>龍頭 / 座管夾（鋁合金）</b></td>
+                            <td class="torque-val">5 – 6 Nm</td>
+                            <td>雙螺絲／四螺絲面板請交叉對角均勻分段鎖緊。</td>
+                        </tr>
+                        <tr>
+                            <td><b>龍頭 / 座管夾（碳纖維件）</b></td>
+                            <td class="torque-val">4 – 5 Nm</td>
+                            <td>切勿沿用鋁件標準鎖到 6 Nm，避免壓裂碳纖前叉上管或座管。</td>
+                        </tr>
+                        <tr>
+                            <td><b>大盤曲柄（Shimano Hollowtech II）</b></td>
+                            <td class="torque-val">12 – 14 Nm</td>
+                            <td><b>僅限 Shimano 左曲柄雙對鎖螺絲</b>（交替分段鎖緊）；塑膠預壓蓋僅需 0.7–1.5 Nm。</td>
+                        </tr>
+                        <tr>
+                            <td><b>大盤曲柄（SRAM DUB / 舊式方孔）</b></td>
+                            <td class="torque-val">54 Nm / 35–40 Nm</td>
+                            <td>SRAM DUB 自退主螺絲需 <b>54 Nm</b>；傳統方孔大盤約 <b>35–40 Nm</b>，不可套用 12–14 Nm。</td>
+                        </tr>
+                        <tr>
+                            <td><b>SRAM 3-bolt 三釘直裝盤螺絲</b></td>
+                            <td class="torque-val">8 – 9 Nm</td>
+                            <td>T25 規格，建議搭配藍色（中強度可拆）螺絲膠。</td>
+                        </tr>
+                        <tr>
+                            <td><b>飛輪鎖環 / BSA 外掛式 BB</b></td>
+                            <td class="torque-val">40 Nm / 35–50 Nm</td>
+                            <td>HG / XD / XDR 飛輪鎖環標準約 40 Nm；螺紋牙涂界面油脂防咬死。</td>
+                        </tr>
+                        <tr>
+                            <td><b>螺絲膠選用原則</b></td>
+                            <td class="torque-val">藍色（中強度）</td>
+                            <td>碟盤、煞車夾器、直裝大盤螺絲用<b>藍色可拆型</b>；常規維修禁用紅色高強度永久膠。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+    </section>
+
+    <div class="empty-hint" id="maintEmpty">找不到符合關鍵字的維護項目，請嘗試清除搜尋條件。</div>
+</main>
+<script>
+(function () {
+    var activeCat = 'all';
+    var searchEl = document.getElementById('maintSearch');
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.m-card'));
+    var emptyEl = document.getElementById('maintEmpty');
+
+    function applyFilter() {
+        var q = (searchEl.value || '').trim().toLowerCase();
+        var visible = 0;
+        cards.forEach(function (card) {
+            var catOk = (activeCat === 'all') || (card.getAttribute('data-cat') === activeCat);
+            var textOk = !q || (card.innerText || '').toLowerCase().indexOf(q) !== -1;
+            var show = catOk && textOk;
+            card.classList.toggle('hidden', !show);
+            if (show) visible++;
+        });
+        emptyEl.style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    document.getElementById('catTabs').addEventListener('click', function (e) {
+        var btn = e.target.closest('.cat-btn');
+        if (!btn) return;
+        activeCat = btn.getAttribute('data-cat');
+        document.querySelectorAll('#catTabs .cat-btn').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+        });
+        applyFilter();
+    });
+
+    searchEl.addEventListener('input', applyFilter);
+
+    // Persist SOP checklist progress
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem('wbt_maint_chk') || '{}'); } catch (e) {}
+    var chks = document.querySelectorAll('input[data-chk]');
+    chks.forEach(function (cb) {
+        var k = cb.getAttribute('data-chk');
+        cb.checked = !!saved[k];
+        cb.closest('.chk-item').classList.toggle('done', cb.checked);
+        cb.addEventListener('change', function () {
+            saved[k] = cb.checked;
+            cb.closest('.chk-item').classList.toggle('done', cb.checked);
+            try { localStorage.setItem('wbt_maint_chk', JSON.stringify(saved)); } catch (e) {}
+        });
+    });
+
+    document.getElementById('resetChecklistBtn').addEventListener('click', function () {
+        saved = {};
+        try { localStorage.removeItem('wbt_maint_chk'); } catch (e) {}
+        chks.forEach(function (cb) {
+            cb.checked = false;
+            cb.closest('.chk-item').classList.remove('done');
+        });
+    });
+})();
+</script>
+</body>
+</html>

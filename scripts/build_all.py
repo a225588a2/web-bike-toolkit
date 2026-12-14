@@ -27,6 +27,8 @@ NAV_KEYS = [
     "__NAV_FIT_CALC__",
     "__NAV_FIT_PRINCIPLES__",
     "__NAV_FIT_GEOMETRY__",
+    "__NAV_MAINT__",
+    "__NAV_ROUTES__",
 ]
 
 
@@ -110,6 +112,23 @@ def build_fitting(theme_css, nav_tpl):
         write_text(dst, html)
 
 
+def build_maintenance(theme_css, nav_tpl):
+    html = read_text("apps/maintenance/index.html")
+    html = render_shell(html, "..", "__NAV_MAINT__", theme_css, nav_tpl)
+    write_text("maintenance/index.html", html)
+
+
+def build_routes(theme_css, nav_tpl):
+    import json
+    routes_raw = read_text("apps/routes/data/routes_data.json")
+    routes_data = json.loads(routes_raw)
+    routes_json_str = json.dumps(routes_data, ensure_ascii=False)
+    html = read_text("apps/routes/index.html")
+    html = html.replace("__ROUTES_DATA__", routes_json_str)
+    html = render_shell(html, "..", "__NAV_ROUTES__", theme_css, nav_tpl)
+    write_text("routes/index.html", html)
+
+
 def main():
     print("=== BUILDING WEB-BIKE-TOOLKIT ===")
     theme_css = read_text("shared/theme.css")
@@ -119,6 +138,8 @@ def main():
     build_folding_guide(theme_css, nav_tpl)
     build_gear_calc(theme_css, nav_tpl)
     build_fitting(theme_css, nav_tpl)
+    build_maintenance(theme_css, nav_tpl)
+    build_routes(theme_css, nav_tpl)
     print("=== BUILD COMPLETE ===")
 
 
