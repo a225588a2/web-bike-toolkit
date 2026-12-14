@@ -47,6 +47,8 @@ def write_text(rel_path, content):
 
 def render_shell(html, root_rel, active_nav_key, theme_css, nav_tpl):
     nav_html = nav_tpl.replace("__ROOT__", root_rel)
+    is_fit_group = active_nav_key in ("__NAV_FIT_CALC__", "__NAV_FIT_PRINCIPLES__", "__NAV_FIT_GEOMETRY__")
+    nav_html = nav_html.replace("__NAV_FIT_GROUP__", "group-active" if is_fit_group else "")
     for k in NAV_KEYS:
         nav_html = nav_html.replace(k, "active" if k == active_nav_key else "")
     html = html.replace("/* __WBT_THEME_CSS__ */", theme_css)

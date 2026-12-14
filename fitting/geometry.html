@@ -6,7 +6,7 @@
 <title>車架幾何圖鑑 ｜ web-bike-toolkit</title>
 <meta name="claude:search" content="Interactive bicycle frame geometry reference. A clickable side-view diagram of a road bike frame explains effective top tube, head tube, seat tube, wheelbase, chainstay, BB drop, standover, head and seat angles, fork offset, trail, stack and reach. Includes a searchable glossary with buying notes and a frame comparison tool that solves stem length and spacer height for drop-bar or flat-bar setups.">
 <style>
-/* web-bike-toolkit Shared Design System & Top Navigation Shell */
+/* web-bike-toolkit Shared Design System & Fluid Top Navigation Shell */
 :root {
     --wbt-bg-base: #0b0f17;
     --wbt-bg-surface: #141b26;
@@ -29,18 +29,18 @@
     position: sticky;
     top: 0;
     z-index: 950;
-    background: rgba(11, 15, 23, 0.92);
+    width: 100%;
+    background: rgba(11, 15, 23, 0.94);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--wbt-border);
     font-family: var(--wbt-font-sans);
-    padding: 0 16px;
+    padding: 0 20px;
 }
 
 .wbt-topbar-inner {
-    max-width: 1440px;
-    margin: 0 auto;
-    min-height: 52px;
+    width: 100%;
+    min-height: 54px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -50,7 +50,7 @@
 }
 
 .wbt-brand {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
     color: var(--wbt-text-primary);
@@ -74,7 +74,7 @@
 .wbt-nav-links {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
@@ -82,8 +82,8 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 5px 11px;
-    border-radius: 7px;
+    padding: 6px 12px;
+    border-radius: 8px;
     border: 1px solid transparent;
     color: var(--wbt-text-secondary);
     text-decoration: none;
@@ -91,6 +91,7 @@
     font-weight: 600;
     transition: all 0.15s ease;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .wbt-nav-link:hover {
@@ -101,23 +102,102 @@
 
 .wbt-nav-link.active {
     color: #fff;
-    background: rgba(59, 130, 246, 0.18);
-    border-color: rgba(59, 130, 246, 0.55);
+    background: rgba(59, 130, 246, 0.22);
+    border-color: rgba(59, 130, 246, 0.6);
+}
+
+.wbt-nav-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: rgba(148, 163, 184, 0.16);
+    color: var(--wbt-text-secondary);
+}
+
+.wbt-nav-link.active .wbt-nav-num,
+.wbt-tool-group.group-active .wbt-nav-num {
+    background: rgba(56, 189, 248, 0.25);
+    color: #fff;
+}
+
+/* Grouped 3-in-1 Fitting Tool Pill */
+.wbt-tool-group {
+    display: inline-flex;
+    align-items: center;
+    background: var(--wbt-bg-surface);
+    border: 1px solid var(--wbt-border);
+    border-radius: 9px;
+    padding: 2px;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.wbt-tool-group.group-active {
+    border-color: rgba(59, 130, 246, 0.6);
+    background: rgba(59, 130, 246, 0.08);
+}
+
+.wbt-tool-group-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px 4px 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--wbt-text-secondary);
+    border-right: 1px solid var(--wbt-border);
+    margin-right: 2px;
+    white-space: nowrap;
+}
+
+.wbt-tool-group.group-active .wbt-tool-group-label {
+    color: var(--wbt-accent-cyan);
+}
+
+.wbt-sub-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: var(--wbt-text-secondary);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.wbt-sub-link:hover {
+    color: var(--wbt-text-primary);
+    background: var(--wbt-bg-card);
+}
+
+.wbt-sub-link.active {
+    color: #fff;
+    background: rgba(59, 130, 246, 0.3);
+    box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.55);
 }
 
 .wbt-nav-divider {
     width: 1px;
-    height: 16px;
+    height: 18px;
     background: var(--wbt-border);
     margin: 0 2px;
+    flex-shrink: 0;
 }
 
 @media (max-width: 768px) {
     .wbt-topbar {
-        padding: 0 10px;
+        padding: 0 12px;
     }
     .wbt-topbar-inner {
         gap: 6px;
+        min-height: 48px;
     }
     .wbt-brand-badge {
         display: none;
@@ -126,7 +206,7 @@
         width: 100%;
         overflow-x: auto;
         flex-wrap: nowrap;
-        padding-bottom: 2px;
+        padding-bottom: 3px;
         scrollbar-width: none;
     }
     .wbt-nav-links::-webkit-scrollbar {
@@ -134,7 +214,15 @@
     }
     .wbt-nav-link {
         font-size: 12px;
-        padding: 4px 9px;
+        padding: 5px 10px;
+    }
+    .wbt-tool-group-label {
+        padding: 4px 7px 4px 6px;
+        font-size: 11.5px;
+    }
+    .wbt-sub-link {
+        font-size: 11.5px;
+        padding: 4px 8px;
     }
 }
 
@@ -145,14 +233,17 @@
 :root[data-theme="dark"]{--ink:#f8fafc;--soft:#94a3b8;--faint:#64748b;--paper:#0b0f17;--panel:#141b26;--panel2:#192231;--line:#2b394f;--blue:#38bdf8;--bsoft:#17293a;--warn:#fb923c;--wsoft:#392318;--good:#34d399;--gsoft:#132b24}
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.75 var(--sans);-webkit-font-smoothing:antialiased}
-.bar{border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 20px 10px}
-.bar-in{max-width:900px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.bar b{font-weight:900;margin-right:auto}
+.fg-header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;width:100%;margin:0;padding:18px 20px 14px}
+.fg-sub{font:12px var(--mono);color:var(--faint);margin-top:4px}
 .btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--soft);border-radius:6px;padding:6px 10px;font:12px var(--mono);cursor:pointer;text-decoration:none}
-main{max-width:900px;margin:0 auto;padding:26px 20px 70px}
-h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px;font-weight:900;letter-spacing:-.01em}
-.lead{color:var(--soft);margin:0 0 18px}
-.card{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:16px;overflow:hidden}
+main{width:100%;margin:0;padding:0 20px 64px}
+.fg-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,460px);gap:20px;align-items:start}
+.fg-left{display:flex;flex-direction:column;gap:16px;min-width:0}
+.fg-right{position:sticky;top:68px;display:flex;flex-direction:column;gap:16px}
+@media(max-width:1080px){.fg-layout{grid-template-columns:1fr}.fg-right{position:static}}
+@media(max-width:768px){main{padding:0 12px 56px}.fg-header{padding:14px 12px 10px}}
+h1{font-size:clamp(22px,3vw,28px);margin:0;font-weight:900;letter-spacing:-.01em}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:0;overflow:hidden}
 .card h2{margin:0;padding:11px 16px;font:700 13px var(--mono);color:var(--blue);border-bottom:1px solid var(--line)}
 svg{display:block;width:100%;height:auto;background:var(--panel2)}
 .hl{stroke:var(--blue);stroke-width:3;fill:none;cursor:pointer}
@@ -190,24 +281,26 @@ td.n{font:700 12px var(--mono);color:var(--blue)}tr.sel{background:var(--bsoft)}
         </a>
         <div class="wbt-nav-links">
             <a class="wbt-nav-link " href="../index.html">🏠 總覽</a>
-            <a class="wbt-nav-link " href="../folding-guide/index.html">📦 折疊車指南</a>
-            <a class="wbt-nav-link " href="../gear-calc/index.html">⚙️ 齒比幾何分析</a>
             <span class="wbt-nav-divider" aria-hidden="true"></span>
-            <a class="wbt-nav-link " href="../fitting/index.html">📐 Fit 計算機</a>
-            <a class="wbt-nav-link " href="../fitting/principles.html">🧭 Fit 心法</a>
-            <a class="wbt-nav-link active" href="../fitting/geometry.html">📏 車架幾何</a>
+            <a class="wbt-nav-link " href="../folding-guide/index.html"><span class="wbt-nav-num">1</span>📦 折疊車指南</a>
+            <a class="wbt-nav-link " href="../gear-calc/index.html"><span class="wbt-nav-num">2</span>⚙️ 齒比幾何分析</a>
+            <div class="wbt-tool-group group-active" role="group" aria-label="3. Fitting 大全">
+                <span class="wbt-tool-group-label"><span class="wbt-nav-num">3</span>📐 Fitting</span>
+                <a class="wbt-sub-link " href="../fitting/index.html">計算機</a>
+                <a class="wbt-sub-link " href="../fitting/principles.html">心法</a>
+                <a class="wbt-sub-link active" href="../fitting/geometry.html">幾何</a>
+            </div>
         </div>
     </div>
 </nav>
 
-<div class="bar"><div class="bar-in"><b>車架幾何圖鑑</b>
-<a class="btn" href="./index.html">計算機</a>
-<a class="btn" href="./principles.html">Fit 心法</a>
-<button class="btn" id="theme" type="button">🌓</button></div></div>
+<div class="fg-header">
+  <div><h1>車架幾何圖鑑與尺寸比對器</h1><div class="fg-sub">點圖上的編號或下方表格列，查看定義與選車意義；右側可同步帶入 Fit 目標驗算車架</div></div>
+  <button class="btn" id="theme" type="button">🌓 深／淺色</button>
+</div>
 <main>
-<h1>車架幾何圖鑑</h1>
-<p class="lead">點圖上的編號或下方表格列，查看定義與選車意義。圖為示意比例，不代表特定車款，實際請以廠商幾何表為準。</p>
-
+<div class="fg-layout">
+<div class="fg-left">
 <div class="card"><h2>圖解（可點選）</h2>
 <svg viewBox="0 0 620 372" role="img" aria-label="車架幾何示意圖">
 <defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--line)" opacity=".5"/></pattern></defs>
@@ -234,14 +327,20 @@ td.n{font:700 12px var(--mono);color:var(--blue)}tr.sel{background:var(--bsoft)}
 <circle cx="235" cy="274" r="4.5" fill="var(--ink)"/><circle cx="398" cy="138" r="4" fill="var(--ink)"/><circle cx="470" cy="258" r="4" fill="var(--ink)"/>
 <g id="tags"></g>
 </svg>
-<div class="info" id="info"></div><div class="hint">提示：點圖上圓點或表格列；圖上灰色虛線為輔助線。</div></div>
+<div class="hint">提示：點圖上圓點或下方名詞表列，右側即時顯示詳細說明；灰色虛線為輔助線。</div></div>
 
 <div class="card"><h2>名詞表</h2><div class="pad"><input type="text" id="q" placeholder="搜尋：ETT、Trail、軸距…"></div><div class="tw"><table><thead><tr><th>#</th><th>名詞</th><th>定義</th><th>常見範圍（公路車）</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+</div>
+
+<aside class="fg-right">
+<div class="card"><h2>選定幾何詳解</h2><div class="info" id="info"></div></div>
 
 <div class="card"><h2>車架比對器：這台車架能不能配出目標姿勢</h2><div class="pad">
 <p class="note" style="margin:0 0 10px">先在<a href="./index.html" style="color:var(--blue)">計算機頁</a>取得「車架 Reach／Stack 目標」（以龍頭 90mm／−6°、墊圈 20mm 為前提），再填入候選車架的幾何表數值。<span id="fitSyncBox"></span></p>
 <div class="f" id="cf"></div>
 <div id="co" style="margin-top:12px"></div></div></div>
+</aside>
+</div>
 </main>
 <script>
 var $=function(i){return document.getElementById(i)};

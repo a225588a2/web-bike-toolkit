@@ -7,7 +7,7 @@
     <script src="../assets/vendor/chart.umd.min.js"></script>
     <script src="../shared/bike_specs.js"></script>
     <style>
-/* web-bike-toolkit Shared Design System & Top Navigation Shell */
+/* web-bike-toolkit Shared Design System & Fluid Top Navigation Shell */
 :root {
     --wbt-bg-base: #0b0f17;
     --wbt-bg-surface: #141b26;
@@ -30,18 +30,18 @@
     position: sticky;
     top: 0;
     z-index: 950;
-    background: rgba(11, 15, 23, 0.92);
+    width: 100%;
+    background: rgba(11, 15, 23, 0.94);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--wbt-border);
     font-family: var(--wbt-font-sans);
-    padding: 0 16px;
+    padding: 0 20px;
 }
 
 .wbt-topbar-inner {
-    max-width: 1440px;
-    margin: 0 auto;
-    min-height: 52px;
+    width: 100%;
+    min-height: 54px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -51,7 +51,7 @@
 }
 
 .wbt-brand {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
     color: var(--wbt-text-primary);
@@ -75,7 +75,7 @@
 .wbt-nav-links {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
@@ -83,8 +83,8 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 5px 11px;
-    border-radius: 7px;
+    padding: 6px 12px;
+    border-radius: 8px;
     border: 1px solid transparent;
     color: var(--wbt-text-secondary);
     text-decoration: none;
@@ -92,6 +92,7 @@
     font-weight: 600;
     transition: all 0.15s ease;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .wbt-nav-link:hover {
@@ -102,23 +103,102 @@
 
 .wbt-nav-link.active {
     color: #fff;
-    background: rgba(59, 130, 246, 0.18);
-    border-color: rgba(59, 130, 246, 0.55);
+    background: rgba(59, 130, 246, 0.22);
+    border-color: rgba(59, 130, 246, 0.6);
+}
+
+.wbt-nav-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: rgba(148, 163, 184, 0.16);
+    color: var(--wbt-text-secondary);
+}
+
+.wbt-nav-link.active .wbt-nav-num,
+.wbt-tool-group.group-active .wbt-nav-num {
+    background: rgba(56, 189, 248, 0.25);
+    color: #fff;
+}
+
+/* Grouped 3-in-1 Fitting Tool Pill */
+.wbt-tool-group {
+    display: inline-flex;
+    align-items: center;
+    background: var(--wbt-bg-surface);
+    border: 1px solid var(--wbt-border);
+    border-radius: 9px;
+    padding: 2px;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.wbt-tool-group.group-active {
+    border-color: rgba(59, 130, 246, 0.6);
+    background: rgba(59, 130, 246, 0.08);
+}
+
+.wbt-tool-group-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px 4px 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--wbt-text-secondary);
+    border-right: 1px solid var(--wbt-border);
+    margin-right: 2px;
+    white-space: nowrap;
+}
+
+.wbt-tool-group.group-active .wbt-tool-group-label {
+    color: var(--wbt-accent-cyan);
+}
+
+.wbt-sub-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: var(--wbt-text-secondary);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.wbt-sub-link:hover {
+    color: var(--wbt-text-primary);
+    background: var(--wbt-bg-card);
+}
+
+.wbt-sub-link.active {
+    color: #fff;
+    background: rgba(59, 130, 246, 0.3);
+    box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.55);
 }
 
 .wbt-nav-divider {
     width: 1px;
-    height: 16px;
+    height: 18px;
     background: var(--wbt-border);
     margin: 0 2px;
+    flex-shrink: 0;
 }
 
 @media (max-width: 768px) {
     .wbt-topbar {
-        padding: 0 10px;
+        padding: 0 12px;
     }
     .wbt-topbar-inner {
         gap: 6px;
+        min-height: 48px;
     }
     .wbt-brand-badge {
         display: none;
@@ -127,7 +207,7 @@
         width: 100%;
         overflow-x: auto;
         flex-wrap: nowrap;
-        padding-bottom: 2px;
+        padding-bottom: 3px;
         scrollbar-width: none;
     }
     .wbt-nav-links::-webkit-scrollbar {
@@ -135,7 +215,15 @@
     }
     .wbt-nav-link {
         font-size: 12px;
-        padding: 4px 9px;
+        padding: 5px 10px;
+    }
+    .wbt-tool-group-label {
+        padding: 4px 7px 4px 6px;
+        font-size: 11.5px;
+    }
+    .wbt-sub-link {
+        font-size: 11.5px;
+        padding: 4px 8px;
     }
 }
 
@@ -548,12 +636,15 @@
         </a>
         <div class="wbt-nav-links">
             <a class="wbt-nav-link " href="../index.html">🏠 總覽</a>
-            <a class="wbt-nav-link " href="../folding-guide/index.html">📦 折疊車指南</a>
-            <a class="wbt-nav-link active" href="../gear-calc/index.html">⚙️ 齒比幾何分析</a>
             <span class="wbt-nav-divider" aria-hidden="true"></span>
-            <a class="wbt-nav-link " href="../fitting/index.html">📐 Fit 計算機</a>
-            <a class="wbt-nav-link " href="../fitting/principles.html">🧭 Fit 心法</a>
-            <a class="wbt-nav-link " href="../fitting/geometry.html">📏 車架幾何</a>
+            <a class="wbt-nav-link " href="../folding-guide/index.html"><span class="wbt-nav-num">1</span>📦 折疊車指南</a>
+            <a class="wbt-nav-link active" href="../gear-calc/index.html"><span class="wbt-nav-num">2</span>⚙️ 齒比幾何分析</a>
+            <div class="wbt-tool-group " role="group" aria-label="3. Fitting 大全">
+                <span class="wbt-tool-group-label"><span class="wbt-nav-num">3</span>📐 Fitting</span>
+                <a class="wbt-sub-link " href="../fitting/index.html">計算機</a>
+                <a class="wbt-sub-link " href="../fitting/principles.html">心法</a>
+                <a class="wbt-sub-link " href="../fitting/geometry.html">幾何</a>
+            </div>
         </div>
     </div>
 </nav>

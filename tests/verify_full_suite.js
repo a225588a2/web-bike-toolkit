@@ -706,6 +706,7 @@ const forbiddenPatterns = [
 toolkitPages.forEach(p => {
     const content = fs.readFileSync(p, 'utf8');
     assert(content.includes('class="wbt-topbar"'), `${p} missing unified topbar`);
+    assert(content.includes('class="wbt-tool-group'), `${p} missing grouped Fitting pill in topbar`);
     forbiddenPatterns.forEach(rx => {
         assert(!rx.test(content), `${p} matched forbidden pattern ${rx}`);
     });
@@ -729,7 +730,8 @@ const fitPrincHtml = fs.readFileSync(path.join('fitting', 'principles.html'), 'u
 const fitGeomHtml = fs.readFileSync(path.join('fitting', 'geometry.html'), 'utf8');
 assert(fitCalcHtml.includes('./geometry.html?rt='), 'fitting/index.html must link to geometry.html with rt/st params');
 assert(fitCalcHtml.includes('../gear-calc/index.html?crank='), 'fitting/index.html must link crank recommendation to gear-calc');
-assert(fitPrincHtml.includes('./index.html') && fitPrincHtml.includes('./geometry.html'), 'fitting/principles.html must link cleanly within fitting/');
+assert(fitPrincHtml.includes('../fitting/index.html') && fitPrincHtml.includes('../fitting/geometry.html'), 'fitting/principles.html must link cleanly via topbar within fitting/');
+assert(fitPrincHtml.includes('wbt-tool-group group-active'), 'fitting/principles.html must highlight Fitting group in topbar');
 assert(fitGeomHtml.includes('wbt_fit_target'), 'fitting/geometry.html must support loading wbt_fit_target');
 [fitCalcHtml, fitPrincHtml, fitGeomHtml].forEach((srcHtml, idx) => {
     const m = srcHtml.match(/<script>([\s\S]*?)<\/script>/i);

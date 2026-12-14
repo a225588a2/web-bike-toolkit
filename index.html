@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>單車服務工具 ｜ web-bike-toolkit</title>
     <style>
-/* web-bike-toolkit Shared Design System & Top Navigation Shell */
+/* web-bike-toolkit Shared Design System & Fluid Top Navigation Shell */
 :root {
     --wbt-bg-base: #0b0f17;
     --wbt-bg-surface: #141b26;
@@ -28,18 +28,18 @@
     position: sticky;
     top: 0;
     z-index: 950;
-    background: rgba(11, 15, 23, 0.92);
+    width: 100%;
+    background: rgba(11, 15, 23, 0.94);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--wbt-border);
     font-family: var(--wbt-font-sans);
-    padding: 0 16px;
+    padding: 0 20px;
 }
 
 .wbt-topbar-inner {
-    max-width: 1440px;
-    margin: 0 auto;
-    min-height: 52px;
+    width: 100%;
+    min-height: 54px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -49,7 +49,7 @@
 }
 
 .wbt-brand {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
     color: var(--wbt-text-primary);
@@ -73,7 +73,7 @@
 .wbt-nav-links {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
@@ -81,8 +81,8 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 5px 11px;
-    border-radius: 7px;
+    padding: 6px 12px;
+    border-radius: 8px;
     border: 1px solid transparent;
     color: var(--wbt-text-secondary);
     text-decoration: none;
@@ -90,6 +90,7 @@
     font-weight: 600;
     transition: all 0.15s ease;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .wbt-nav-link:hover {
@@ -100,23 +101,102 @@
 
 .wbt-nav-link.active {
     color: #fff;
-    background: rgba(59, 130, 246, 0.18);
-    border-color: rgba(59, 130, 246, 0.55);
+    background: rgba(59, 130, 246, 0.22);
+    border-color: rgba(59, 130, 246, 0.6);
+}
+
+.wbt-nav-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: rgba(148, 163, 184, 0.16);
+    color: var(--wbt-text-secondary);
+}
+
+.wbt-nav-link.active .wbt-nav-num,
+.wbt-tool-group.group-active .wbt-nav-num {
+    background: rgba(56, 189, 248, 0.25);
+    color: #fff;
+}
+
+/* Grouped 3-in-1 Fitting Tool Pill */
+.wbt-tool-group {
+    display: inline-flex;
+    align-items: center;
+    background: var(--wbt-bg-surface);
+    border: 1px solid var(--wbt-border);
+    border-radius: 9px;
+    padding: 2px;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.wbt-tool-group.group-active {
+    border-color: rgba(59, 130, 246, 0.6);
+    background: rgba(59, 130, 246, 0.08);
+}
+
+.wbt-tool-group-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px 4px 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--wbt-text-secondary);
+    border-right: 1px solid var(--wbt-border);
+    margin-right: 2px;
+    white-space: nowrap;
+}
+
+.wbt-tool-group.group-active .wbt-tool-group-label {
+    color: var(--wbt-accent-cyan);
+}
+
+.wbt-sub-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: var(--wbt-text-secondary);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.wbt-sub-link:hover {
+    color: var(--wbt-text-primary);
+    background: var(--wbt-bg-card);
+}
+
+.wbt-sub-link.active {
+    color: #fff;
+    background: rgba(59, 130, 246, 0.3);
+    box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.55);
 }
 
 .wbt-nav-divider {
     width: 1px;
-    height: 16px;
+    height: 18px;
     background: var(--wbt-border);
     margin: 0 2px;
+    flex-shrink: 0;
 }
 
 @media (max-width: 768px) {
     .wbt-topbar {
-        padding: 0 10px;
+        padding: 0 12px;
     }
     .wbt-topbar-inner {
         gap: 6px;
+        min-height: 48px;
     }
     .wbt-brand-badge {
         display: none;
@@ -125,7 +205,7 @@
         width: 100%;
         overflow-x: auto;
         flex-wrap: nowrap;
-        padding-bottom: 2px;
+        padding-bottom: 3px;
         scrollbar-width: none;
     }
     .wbt-nav-links::-webkit-scrollbar {
@@ -133,7 +213,15 @@
     }
     .wbt-nav-link {
         font-size: 12px;
-        padding: 4px 9px;
+        padding: 5px 10px;
+    }
+    .wbt-tool-group-label {
+        padding: 4px 7px 4px 6px;
+        font-size: 11.5px;
+    }
+    .wbt-sub-link {
+        font-size: 11.5px;
+        padding: 4px 8px;
     }
 }
 
@@ -146,33 +234,40 @@
             min-height: 100vh;
         }
         .portal-wrap {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 28px 20px 64px;
+            width: 100%;
+            padding: 20px 20px 56px;
+        }
+        .portal-top-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
         }
         .portal-hero {
             background: linear-gradient(135deg, #131c2a 0%, #1e293b 100%);
             border: 1px solid var(--wbt-border);
             border-radius: 14px;
-            padding: 28px;
-            margin-bottom: 24px;
+            padding: 24px 26px;
             box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
         .portal-hero h1 {
-            font-size: clamp(24px, 3.6vw, 34px);
+            font-size: clamp(22px, 3vw, 32px);
             font-weight: 800;
             margin-bottom: 8px;
         }
         .portal-hero p {
             color: var(--wbt-text-secondary);
-            font-size: 14.5px;
-            max-width: 780px;
+            font-size: 14px;
+            max-width: 72ch;
         }
         .portal-badges {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
-            margin-top: 16px;
+            margin-top: 14px;
         }
         .portal-badge {
             font-size: 12px;
@@ -184,27 +279,29 @@
         }
         .status-strip {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 12px;
-            margin-bottom: 26px;
+            grid-template-columns: 1fr;
+            gap: 10px;
         }
         .status-card {
             background: var(--wbt-bg-surface);
             border: 1px solid var(--wbt-border);
             border-radius: 10px;
-            padding: 14px 16px;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
         .status-card .k {
-            font-size: 11.5px;
+            font-size: 11px;
             color: var(--wbt-text-muted);
             text-transform: uppercase;
             letter-spacing: 0.04em;
         }
         .status-card .v {
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: 700;
             color: var(--wbt-text-primary);
-            margin-top: 4px;
+            margin-top: 2px;
         }
         .status-card .sub {
             font-size: 12px;
@@ -212,18 +309,19 @@
             margin-top: 2px;
         }
         .section-title {
-            font-size: 16px;
+            font-size: 15.5px;
             font-weight: 800;
             color: var(--wbt-accent-cyan);
-            margin: 24px 0 14px;
+            margin: 6px 0 14px;
             display: flex;
             align-items: center;
             gap: 8px;
         }
-        .tool-grid {
+        .tools-three-col {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 16px;
+            align-items: stretch;
         }
         .tool-card {
             display: flex;
@@ -232,12 +330,13 @@
             border: 1px solid var(--wbt-border);
             border-radius: 12px;
             padding: 20px;
-            text-decoration: none;
             color: inherit;
-            transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+            transition: border-color 0.16s ease, background 0.16s ease;
         }
-        .tool-card:hover {
-            transform: translateY(-2px);
+        .tool-card-link {
+            text-decoration: none;
+        }
+        .tool-card-link:hover {
             background: var(--wbt-bg-card-hover);
             border-color: var(--wbt-accent);
         }
@@ -247,8 +346,16 @@
             justify-content: space-between;
             margin-bottom: 10px;
         }
+        .tool-num {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--wbt-accent-cyan);
+        }
         .tool-icon {
-            font-size: 26px;
+            font-size: 24px;
         }
         .tool-tag {
             font-size: 11px;
@@ -257,24 +364,25 @@
             border-radius: 999px;
             border: 1px solid var(--wbt-border);
             color: var(--wbt-text-secondary);
+            background: var(--wbt-bg-surface);
         }
         .tool-card h2 {
-            font-size: 17px;
+            font-size: 17.5px;
             font-weight: 800;
             color: #fff;
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
         .tool-card p {
             font-size: 13.5px;
             color: var(--wbt-text-secondary);
-            flex: 1;
             margin-bottom: 14px;
         }
         .tool-meta {
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
+            margin-top: auto;
         }
         .tool-meta span {
             font-size: 11.5px;
@@ -285,25 +393,81 @@
             padding: 2px 8px;
         }
         .tool-cta {
-            font-size: 13px;
+            font-size: 13.5px;
             font-weight: 700;
             color: var(--wbt-accent-cyan);
         }
+        .fit-subtools {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: auto;
+        }
+        .fit-sub-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: var(--wbt-bg-surface);
+            border: 1px solid var(--wbt-border);
+            color: var(--wbt-text-primary);
+            text-decoration: none;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .fit-sub-item:hover {
+            border-color: var(--wbt-accent);
+            background: var(--wbt-bg-card-hover);
+        }
+        .fit-sub-title {
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+        .fit-sub-desc {
+            font-size: 11.5px;
+            color: var(--wbt-text-secondary);
+        }
+        .fit-sub-go {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--wbt-accent-cyan);
+            white-space: nowrap;
+        }
         .workflow-box {
-            margin-top: 28px;
+            margin-top: 20px;
             background: var(--wbt-bg-surface);
             border: 1px solid var(--wbt-border);
             border-radius: 12px;
-            padding: 18px 20px;
+            padding: 16px 20px;
         }
         .workflow-box h3 {
-            font-size: 14.5px;
+            font-size: 14px;
             color: #fff;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
         .workflow-box p {
             font-size: 13px;
             color: var(--wbt-text-secondary);
+        }
+        @media (max-width: 1100px) {
+            .portal-top-grid {
+                grid-template-columns: 1fr;
+            }
+            .status-strip {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+            .tools-three-col {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 768px) {
+            .portal-wrap {
+                padding: 14px 12px 48px;
+            }
+            .status-strip {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -316,53 +480,60 @@
         </a>
         <div class="wbt-nav-links">
             <a class="wbt-nav-link active" href="./index.html">🏠 總覽</a>
-            <a class="wbt-nav-link " href="./folding-guide/index.html">📦 折疊車指南</a>
-            <a class="wbt-nav-link " href="./gear-calc/index.html">⚙️ 齒比幾何分析</a>
             <span class="wbt-nav-divider" aria-hidden="true"></span>
-            <a class="wbt-nav-link " href="./fitting/index.html">📐 Fit 計算機</a>
-            <a class="wbt-nav-link " href="./fitting/principles.html">🧭 Fit 心法</a>
-            <a class="wbt-nav-link " href="./fitting/geometry.html">📏 車架幾何</a>
+            <a class="wbt-nav-link " href="./folding-guide/index.html"><span class="wbt-nav-num">1</span>📦 折疊車指南</a>
+            <a class="wbt-nav-link " href="./gear-calc/index.html"><span class="wbt-nav-num">2</span>⚙️ 齒比幾何分析</a>
+            <div class="wbt-tool-group " role="group" aria-label="3. Fitting 大全">
+                <span class="wbt-tool-group-label"><span class="wbt-nav-num">3</span>📐 Fitting</span>
+                <a class="wbt-sub-link " href="./fitting/index.html">計算機</a>
+                <a class="wbt-sub-link " href="./fitting/principles.html">心法</a>
+                <a class="wbt-sub-link " href="./fitting/geometry.html">幾何</a>
+            </div>
         </div>
     </div>
 </nav>
 
 <main class="portal-wrap">
-    <section class="portal-hero">
-        <h1>🚲 單車服務工具整合工作台</h1>
-        <p>
-            將折疊車選購研究、多維度傳動齒比分析與 Bike Fitting 計算／心法／車架幾何圖鑑整編為一套純靜態、100% 離線可用的單車工具箱，並打通各工具之間的參數連動。
-        </p>
-        <div class="portal-badges">
-            <span class="portal-badge">100% 離線原生前端</span>
-            <span class="portal-badge">109 折疊車系平台</span>
-            <span class="portal-badge">支援小徑輪徑＋內變速花鼓</span>
-            <span class="portal-badge">跨頁參數一鍵帶入</span>
+    <section class="portal-top-grid">
+        <div class="portal-hero">
+            <div>
+                <h1>🚲 單車服務工具整合工作台</h1>
+                <p>
+                    整合三大核心工具：折疊車選購研究、多維度傳動齒比分析、以及 Bike Fitting 三合一工具組（計算機・心法・車架幾何）。全站採 100% 離線靜態前端架構並打通跨工具參數連動。
+                </p>
+            </div>
+            <div class="portal-badges">
+                <span class="portal-badge">3 大工具模組</span>
+                <span class="portal-badge">100% 離線原生前端</span>
+                <span class="portal-badge">109 折疊車系平台</span>
+                <span class="portal-badge">跨頁參數一鍵帶入</span>
+            </div>
         </div>
+
+        <section class="status-strip" aria-label="本機工作台記憶狀態">
+            <div class="status-card">
+                <div class="k">Fit 目標幾何</div>
+                <div class="v" id="stFitVal">尚未設定</div>
+                <div class="sub" id="stFitSub">前往「Fitting 計算機」輸入數據後自動同步</div>
+            </div>
+            <div class="status-card">
+                <div class="k">齒比對比方案</div>
+                <div class="v" id="stGearVal">預設 3 組範例</div>
+                <div class="sub" id="stGearSub">前往「齒比幾何分析」自訂並保存傳動配置</div>
+            </div>
+            <div class="status-card">
+                <div class="k">Fit 調整清單進度</div>
+                <div class="v" id="stCheckVal">0 項已勾選</div>
+                <div class="sub" id="stCheckSub">可在「Fitting 心法」追蹤調校步驟進度</div>
+            </div>
+        </section>
     </section>
 
-    <section class="status-strip" aria-label="本機工作台記憶狀態">
-        <div class="status-card">
-            <div class="k">Fit 目標幾何</div>
-            <div class="v" id="stFitVal">尚未設定</div>
-            <div class="sub" id="stFitSub">前往「Fit 計算機」輸入身體數據後自動同步</div>
-        </div>
-        <div class="status-card">
-            <div class="k">齒比對比方案</div>
-            <div class="v" id="stGearVal">預設 3 組範例</div>
-            <div class="sub" id="stGearSub">前往「齒比幾何分析」自訂並保存傳動配置</div>
-        </div>
-        <div class="status-card">
-            <div class="k">Fit 調整清單進度</div>
-            <div class="v" id="stCheckVal">0 項已勾選</div>
-            <div class="sub" id="stCheckSub">可在「Fit 心法」追蹤調校步驟進度</div>
-        </div>
-    </section>
-
-    <div class="section-title">🧰 核心車系與傳動研究工具</div>
-    <section class="tool-grid">
-        <a class="tool-card" href="./folding-guide/index.html">
+    <div class="section-title">🧰 三大核心單車工具</div>
+    <section class="tools-three-col">
+        <a class="tool-card tool-card-link" href="./folding-guide/index.html">
             <div class="tool-card-top">
-                <span class="tool-icon">📦</span>
+                <span class="tool-num"><span class="tool-icon">📦</span> 工具一</span>
                 <span class="tool-tag">109 車系資料庫</span>
             </div>
             <h2>台灣市場折疊自行車全景指南</h2>
@@ -375,9 +546,9 @@
             <div class="tool-cta">進入折疊車指南 →</div>
         </a>
 
-        <a class="tool-card" href="./gear-calc/index.html">
+        <a class="tool-card tool-card-link" href="./gear-calc/index.html">
             <div class="tool-card-top">
-                <span class="tool-icon">⚙️</span>
+                <span class="tool-num"><span class="tool-icon">⚙️</span> 工具二</span>
                 <span class="tool-tag">Chart.js 離線圖表</span>
             </div>
             <h2>變速系統多維度幾何分析工具</h2>
@@ -389,61 +560,45 @@
             </div>
             <div class="tool-cta">進入齒比幾何分析 →</div>
         </a>
-    </section>
 
-    <div class="section-title">📐 單車 Fitting 大全（計算・心法・幾何）</div>
-    <section class="tool-grid">
-        <a class="tool-card" href="./fitting/index.html">
+        <div class="tool-card">
             <div class="tool-card-top">
-                <span class="tool-icon">📐</span>
-                <span class="tool-tag">Fitting 計算引擎</span>
+                <span class="tool-num"><span class="tool-icon">📐</span> 工具三</span>
+                <span class="tool-tag">三合一工具組 (1+1+1)</span>
             </div>
-            <h2>彎把 Fit 計算機</h2>
-            <p>輸入跨下長、軀幹、手臂與肩寬，推算座墊高、目標 Reach／Stack、彎把寬度、龍頭長度與墊圈需求，並檢查下把／煞變把角度。</p>
-            <div class="tool-meta">
-                <span>跨頁帶入車架比對</span>
-                <span>曲柄建議連動齒比</span>
-                <span>症狀快查</span>
+            <h2>單車 Fitting 大全</h2>
+            <p>整合量身參數計算、平／彎把調整心法與車架幾何圖鑑比對，三頁狀態互通。</p>
+            <div class="fit-subtools">
+                <a class="fit-sub-item" href="./fitting/index.html">
+                    <div>
+                        <div class="fit-sub-title">📐 彎把 Fit 計算機</div>
+                        <div class="fit-sub-desc">座高 / Reach / Stack / 龍頭與墊圈解算・連動曲柄齒比</div>
+                    </div>
+                    <span class="fit-sub-go">開啟 →</span>
+                </a>
+                <a class="fit-sub-item" href="./fitting/principles.html">
+                    <div>
+                        <div class="fit-sub-title">🧭 Fit 心法（平把與彎把）</div>
+                        <div class="fit-sub-desc">十條心法・可勾選調校清單・疼痛症狀排錯</div>
+                    </div>
+                    <span class="fit-sub-go">開啟 →</span>
+                </a>
+                <a class="fit-sub-item" href="./fitting/geometry.html">
+                    <div>
+                        <div class="fit-sub-title">📏 車架幾何圖鑑與比對器</div>
+                        <div class="fit-sub-desc">13 項互動 SVG 圖解・自動匯入 Fit 目標驗算車架</div>
+                    </div>
+                    <span class="fit-sub-go">開啟 →</span>
+                </a>
             </div>
-            <div class="tool-cta">開啟 Fit 計算機 →</div>
-        </a>
-
-        <a class="tool-card" href="./fitting/principles.html">
-            <div class="tool-card-top">
-                <span class="tool-icon">🧭</span>
-                <span class="tool-tag">平把 ／ 彎把雙模式</span>
-            </div>
-            <h2>Fit 心法與症狀排錯指南</h2>
-            <p>整理十條核心調整原則、可勾選的由下而上調校順序清單、座墊前後移動等效座高換算器，以及手麻／膝痛／下背痛症狀對照。</p>
-            <div class="tool-meta">
-                <span>平把／彎把切換</span>
-                <span>調整進度儲存</span>
-                <span>疼痛診斷</span>
-            </div>
-            <div class="tool-cta">閱讀 Fit 心法 →</div>
-        </a>
-
-        <a class="tool-card" href="./fitting/geometry.html">
-            <div class="tool-card-top">
-                <span class="tool-icon">📏</span>
-                <span class="tool-tag">互動 SVG 圖解</span>
-            </div>
-            <h2>車架幾何圖鑑與尺寸比對器</h2>
-            <p>點選車架側面 SVG 標註或名詞表查看 ETT、Trail、BB Drop、Stack／Reach 定義，並直接載入 Fit 目標驗證候選車架能否配出理想姿勢。</p>
-            <div class="tool-meta">
-                <span>13 項幾何互動圖解</span>
-                <span>自動匯入 Fit 目標</span>
-                <span>龍頭／墊圈反推</span>
-            </div>
-            <div class="tool-cta">查看車架幾何 →</div>
-        </a>
+        </div>
     </section>
 
     <section class="workflow-box">
         <h3>🔗 跨工具推薦使用動線</h3>
         <p>
-            ① 在 <strong>折疊車指南</strong> 挑選感興趣的車系後，直接點擊「帶入進階齒比幾何分析器試算」比較飛輪改裝方案；
-            ② 在 <strong>Fit 計算機</strong> 算出目標 Reach／Stack 與建議曲柄長度後，一鍵帶入 <strong>車架幾何比對器</strong> 驗算車架尺寸，或帶入 <strong>齒比幾何分析</strong> 比較不同曲柄長的踩踏壓力。
+            ① 在 <strong>折疊車指南</strong> 挑選車系後，直接點擊「帶入進階齒比幾何分析器試算」比較飛輪與內變速配置；
+            ② 在 <strong>Fitting 計算機</strong> 算出目標 Reach／Stack 與建議曲柄長度後，一鍵帶入 <strong>車架幾何比對器</strong> 驗算車架尺寸，或帶入 <strong>齒比幾何分析</strong> 比較不同曲柄長的踩踏壓力。
         </p>
     </section>
 </main>

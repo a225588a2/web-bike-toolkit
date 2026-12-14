@@ -15,15 +15,18 @@
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:16px}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
-header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;max-width:1180px;margin:0 auto;padding:28px 24px 18px}
-h1{margin:0;font-size:clamp(22px,3.4vw,30px);font-weight:900;letter-spacing:-.01em}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;width:100%;margin:0;padding:18px 20px 14px}
+h1{margin:0;font-size:clamp(22px,3vw,28px);font-weight:900;letter-spacing:-.01em}
 .sub{font:12px var(--mono);color:var(--faint);margin-top:4px}
 .btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--soft);border-radius:6px;padding:6px 10px;font:12px var(--mono);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
 .btn-accent{border-color:var(--blue);color:var(--blue);background:var(--bsoft);font-weight:700}
-.fit-subnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;max-width:1180px;margin:0 auto;padding:0 24px 60px;align-items:start}
-@media(max-width:900px){.app{grid-template-columns:1fr;padding:0 16px 60px}header{padding:22px 16px 14px}}
-.card{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:16px 18px;margin-bottom:16px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:20px;width:100%;margin:0;padding:0 20px 60px;align-items:start}
+.fit-inputs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.fit-inputs-grid .card{margin-bottom:0}
+.fit-span-2{grid-column:1 / -1}
+@media(max-width:1280px){.fit-inputs-grid{grid-template-columns:1fr}.fit-span-2{grid-column:auto}}
+@media(max-width:960px){.app{grid-template-columns:1fr;padding:0 14px 60px}header{padding:16px 14px 12px}}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px 18px;margin-bottom:16px}
 .card h2{margin:0 0 12px;font-size:14px;font-family:var(--mono);color:var(--blue);display:flex;gap:8px;align-items:center}
 .card h2 b{border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
@@ -35,8 +38,8 @@ h1{margin:0;font-size:clamp(22px,3.4vw,30px);font-weight:900;letter-spacing:-.01
 .tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--blue);color:var(--blue);font:700 10px var(--mono);cursor:help;flex:0 0 auto;outline:none}
 .tip .pop{display:none;position:absolute;z-index:30;top:22px;left:-8px;width:min(270px,78vw);padding:10px 12px;background:var(--ink);color:var(--paper);border-radius:6px;font:400 12.5px/1.6 var(--sans);text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:auto}
 .tip.show .pop{display:block}
-.res{position:sticky;top:12px}
-@media(max-width:900px){.res{position:static}}
+.res{position:sticky;top:68px}
+@media(max-width:960px){.res{position:static}}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
 .row:last-child{border-bottom:0}
 .row .k{color:var(--soft)}
@@ -57,14 +60,10 @@ h1{margin:0;font-size:clamp(22px,3.4vw,30px);font-weight:900;letter-spacing:-.01
 <!-- __WBT_NAV__ -->
 <header>
   <div><h1>彎把 Fit 計算機</h1><div class="sub">DROP-BAR CONVERSION · 填數值 → 得到調整／選車參數</div></div>
-  <div class="fit-subnav">
-    <a class="btn" href="./principles.html">🧭 Fit 心法</a>
-    <a class="btn" href="./geometry.html">📏 車架幾何圖鑑</a>
-    <button class="btn" id="theme" type="button">🌓 深／淺色</button>
-  </div>
+  <button class="btn" id="theme" type="button">🌓 深／淺色</button>
 </header>
 <div class="app">
-<div>
+<div class="fit-inputs-grid">
   <div class="card"><h2><b>1</b>身體數據</h2><div class="grid" id="body"></div></div>
   <div class="card"><h2><b>2</b>騎乘取向</h2><div class="grid">
     <div class="f"><label>騎乘取向<span class="tip" tabindex="0">i<span class="pop">舒適：長途／通勤，把手落差小。運動：一般公路騎乘。競技：重視風阻與出力，落差大。</span></span></label>
@@ -72,7 +71,7 @@ h1{margin:0;font-size:clamp(22px,3.4vw,30px);font-weight:900;letter-spacing:-.01
     <div class="f"><label>柔軟度<span class="tip" tabindex="0">i<span class="pop">站姿膝蓋打直，雙手往腳尖下探：指尖碰不到小腿＝低；碰到腳趾＝中；手掌可貼地＝高。柔軟度低時落差應縮小。</span></span></label>
       <select id="flex"><option value="0">低</option><option value="1" selected>中</option><option value="2">高</option></select></div>
   </div></div>
-  <div class="card"><h2><b>3</b>車輛參數（選填）</h2>
+  <div class="card fit-span-2"><h2><b>3</b>車輛參數（選填）</h2>
     <p class="note" style="margin:0 0 10px">填車架 Reach／Stack 可反推需要的龍頭長度與墊圈；留空則輸出「選車目標」。</p>
     <div class="grid" id="bike"></div></div>
   <div class="card"><h2><b>4</b>把手與煞變把安裝角度</h2><div class="grid" id="angles"></div>

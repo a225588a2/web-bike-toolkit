@@ -39,9 +39,10 @@
         }
 
         .app-container {
-            max-width: 1440px;
-            margin: 0 auto;
-            padding: 24px 20px;
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 20px 20px;
         }
 
         /* Hero Banner */
