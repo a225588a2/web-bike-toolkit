@@ -103,14 +103,19 @@ select,input[type=text]{font:14px var(--mono);color:var(--ink);background:var(--
 <div class="call">不適持續超過 1–2 週、麻木範圍擴大或肌力下降，請先就醫，不要只靠調整。</div>
 </div></details>
 
-<details open><summary><span class="n">04</span>座墊：高度、前後、角度</summary><div class="body">
+<details open><summary><span class="n">04</span>座墊：挑選、高度、前後、角度</summary><div class="body">
+<h4>挑選與寬度</h4><ul>
+<li>經驗公式：<strong>坐骨寬度 + 20–25mm</strong>（男性坐骨約 100–140mm、女性約 110–150mm；前傾騎姿可偏窄、直立騎姿可略寬）。</li>
+<li>結構三要點：<b>中空釋壓孔</b>減少會陰壓迫、<b>短鼻頭</b>增加大腿內側空間、<b>適度支撐硬度</b>（過軟的沙發墊反而吃力且易壓迫充血）。</li></ul>
+<div class="tool"><b>坐墊寬度試算</b><br>實測坐骨寬度 <input type="text" id="sbw" inputmode="decimal" placeholder="mm (例 115)" style="width:110px"> mm → 建議坐墊寬度約 <span class="k" id="sbwo">—</span></div>
 <h4>高度</h4><ul>
-<li>起點：跨下長 × 0.883；再以膝角（踏板最低點約 25–35°）驗證。</li>
+<li>公式起點：跨下長 × 0.883（BB 中心到座墊頂面）；部分研究顯示純公式對個別腿型常偏高，務必再實測驗證。</li>
+<li>腳跟快檢法：踏板踩到最低點（6 點鐘）用腳跟踩上，腿伸直且骨盆不左右歪斜；換回前腳掌拇指球踩踏時，膝角應呈 <b>25–35°</b>（動態踩踏約 30–40°）。</li>
 <li>過低：膝前痛、股四頭肌易累。過高：臀部左右搖擺、膝後與大腿後側緊繃。</li></ul>
 <h4>前後 <span class="tip" tabindex="0">i<span class="p">KOPS：曲柄水平時，膝蓋骨前緣（脛骨粗隆）的鉛垂線通過踏板軸心。現代觀點視為起點而非標準；往後偏穩定舒適，往前偏積極。</span></span></h4><ul>
 <li>以 KOPS 為起點，依用途前後微調約 1–2cm。</li></ul>
 <div class="tool"><b>前後移動換算等效座高</b><br>座墊前移（後移填負值）<input type="text" id="sb" inputmode="decimal" placeholder="mm" style="width:90px"> mm → 等效座高約 <span class="k" id="sbo">—</span></div>
-<h4>角度</h4><ul><li>先水平。會陰壓迫可先試鼻端略下傾 0.5–1.5°；若因此往前滑，改善坐姿與把手高度而不是加大下傾。</li></ul>
+<h4>角度</h4><ul><li>先用水平儀設定 0°。會陰壓迫可先試鼻端微下傾 <b>0.5–1.5°</b>（每次微調不超過 1°）；若往前滑，應檢視 reach 與落差，不建議靠鼻頭上翹止滑。</li></ul>
 </div></details>
 
 <details open><summary><span class="n">05</span>把手與煞變把</summary><div class="body">
@@ -163,6 +168,15 @@ select,input[type=text]{font:14px var(--mono);color:var(--ink);background:var(--
 <li><a href="https://www.mobile01.com/topicdetail.php?f=316&t=995342">Mobile01：FITTING 心得分享</a>（重量分配概念）</li>
 <li><a href="https://www.mobile01.com/topicdetail.php?f=268&t=827140">Mobile01：公路車 FITTING 求救</a>（座墊水平與虎口痛、公式結果不一致）</li>
 </ul></div></details>
+
+<details><summary><span class="n">09</span>常見調整扭力參考（安全提醒）</summary><div class="body">
+<div class="call">一律優先依零件本體雷雕或原廠手冊標示為準，碳纖維零件切勿超過標示上限並建議搭配止滑劑。</div>
+<ul>
+<li><b>龍頭／座管夾小螺絲：</b>鋁合金件常見 <b>5–6 Nm</b>；碳纖維件多為 <b>4–5 Nm</b>（視零件標示）。</li>
+<li><b>大盤曲柄鎖附螺絲：</b><b>12–14 Nm 僅限 Shimano Hollowtech II</b> 左曲柄對鎖螺絲（塑膠預壓蓋僅需 0.7–1.5 Nm）；若為 <b>SRAM DUB</b> 主螺絲高達 <b>54 Nm</b>、方孔大盤約 35–40 Nm，不可混用。</li>
+<li><b>飛輪鎖環／BSA 中軸：</b>飛輪鎖環約 <b>40 Nm</b>；BSA 外掛式 BB 常見 <b>35–50 Nm</b>。</li>
+</ul>
+</div></details>
 </div>
 </div>
 </main>
@@ -179,7 +193,8 @@ var SY=[
 ['膝蓋前側痛','座墊過低、卡踏過前','提高座墊、卡踏後移','同左'],
 ['膝蓋後側／大腿後側緊','座墊過高','降低座墊','同左'],
 ['膝蓋內／外側痛','卡踏左右位置、float、座墊前後','調卡踏左右；檢查座墊前後','同左'],
-['腳趾麻','卡踏過前、鞋窄、鞋帶過緊','卡踏後移、換合腳鞋、放鬆鞋帶','同左']];
+['腳趾麻','卡踏過前、鞋窄、鞋帶過緊','卡踏後移、換合腳鞋、放鬆鞋帶','同左'],
+['髖關節夾擠／踩踏卡卡','曲柄過長或落差過大，使上死點大腿頂到腹部','換較短曲柄（如 165mm）或略墊高把手；縮短曲柄後座墊須等量微調增高','同左，並確認落差未超過柔軟度']];
 var v='d';try{v=localStorage.getItem('fp-v')||'d'}catch(e){}
 function setV(x){v=x;document.body.setAttribute('data-v',x);document.querySelectorAll('#seg button').forEach(function(b){b.classList.toggle('on',b.dataset.v===x)});try{localStorage.setItem('fp-v',x)}catch(e){}buildSteps();showSym()}
 document.querySelectorAll('#seg button').forEach(function(b){b.onclick=function(){setV(b.dataset.v)}});
@@ -191,6 +206,7 @@ var sh='<option value="">選擇你的症狀…</option>';SY.forEach(function(s,i
 function showSym(){var i=$('sym').value;if(i===''){$('symo').innerHTML='';return}var s=SY[+i];$('symo').innerHTML='<p><span class="k">可能原因</span><br>'+s[1]+'</p><p><span class="k">'+(v==='f'?'平把':'彎把')+'調整</span><br><b>'+(v==='f'?s[2]:s[3])+'</b></p><p class="src">持續不適請先就醫，再回來微調。</p>'}
 $('sym').onchange=showSym;
 $('sb').oninput=function(){var n=parseFloat($('sb').value);$('sbo').textContent=isFinite(n)?(n>=0?'+':'')+(n*.25).toFixed(1)+' mm（約 2–3mm／cm）':'—'};
+$('sbw').oninput=function(){var w=parseFloat($('sbw').value);$('sbwo').textContent=(isFinite(w)&&w>60&&w<200)?Math.round(w+20)+'–'+Math.round(w+25)+' mm':'—'};
 document.querySelectorAll('.tip').forEach(function(t){function on(){t.classList.add('show');var p=t.querySelector('.p');p.style.left='-8px';var r=p.getBoundingClientRect();if(r.right>innerWidth-8)p.style.left=(-8-(r.right-innerWidth+8))+'px'}function off(){t.classList.remove('show')}
 t.onmouseenter=on;t.onmouseleave=off;t.onfocus=on;t.onblur=off;t.onclick=function(e){e.preventDefault();t.classList.contains('show')?off():on()}});
 var root=document.documentElement;try{var q=localStorage.getItem('fp-th')||'dark';root.setAttribute('data-theme',q)}catch(e){root.setAttribute('data-theme','dark')}

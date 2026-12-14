@@ -330,7 +330,8 @@ body:[
 ['inseam','跨下長','cm','80','赤腳背貼牆，將硬皮書（或水平尺）夾在兩腿間往上頂緊恥骨並保持水平，量地面到書本上緣。'],
 ['torso','軀幹長','cm','52','肩峰（肩膀最外側骨突）到大轉子（髖外側最突出處，側抬腿時摸得到）的直線距離。'],
 ['arm','手臂長','cm','58','手臂自然下垂，量肩峰到手腕外側骨突（橈骨莖突）。'],
-['shoulder','肩寬','cm','40','兩側肩峰之間的水平距離，可靠牆在兩側做記號再量。']],
+['shoulder','肩寬','cm','40','兩側肩峰之間的水平距離，可靠牆在兩側做記號再量。'],
+['sitbone','坐骨寬度（選填）','mm','115','坐於瓦楞紙或記憶泡棉上量測兩側壓痕中心距（成人常見 100–150mm），用於換算坐墊寬度。']],
 bike:[
 ['sa','座管角度','°','73.5','查車架幾何表的 Seat Angle，常見 72–74°，不確定就用預設。'],
 ['nose','座墊鼻在 BB 後方','mm','','BB 中心鉛垂線到座墊鼻頭的水平距離（鼻頭在 BB 後方為正）。留空則由座高與座管角度估算。'],
@@ -355,6 +356,7 @@ var SY=[
 ['下背痛','座墊過低、reach 過長或核心疲勞。先確認座高，再縮短 reach。'],
 ['手往前滑','把手偏低或下傾過多，或座墊鼻上翹。<b>提高把手</b>並將座墊調回水平。'],
 ['下把拉不到煞車','煞車桿 reach 過遠。調整煞變把 reach 螺絲，或前移把手位置使下把更好抓握。'],
+['髖關節夾擠／踩踏卡卡','曲柄過長或落差過大，使踏板至上死點時大腿頂到腹部。<b>改用較短曲柄（例如 165mm）</b>或提高把手；換短曲柄後座墊應等量微調增高。'],
 ['膝蓋／腳趾不適','屬座墊高度與卡踏問題，與把手無直接關係：座墊過低易前膝痛、過高易後膝痛；腳趾麻先檢查卡踏是否過度前移與鞋寬。']];
 var sh='';SY.forEach(function(s,i){sh+='<label><input type="checkbox" data-i="'+i+'">'+s[0]+'</label>'});$('syms').innerHTML=sh;
 function num(i){var v=parseFloat($(i).value);return isFinite(v)?v:NaN}
@@ -362,20 +364,24 @@ function rg(a,b,u){return Math.round(a)+' – '+Math.round(b)+(u||' mm')}
 function row(k,v){return '<div class="row"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'}
 function chip(ok,t){return '<span class="chip '+(ok?'ok':'bad')+'">'+t+'</span>'}
 function calc(){
-var inseam=num('inseam'),torso=num('torso'),arm=num('arm'),sh=num('shoulder');
+var inseam=num('inseam'),torso=num('torso'),arm=num('arm'),sh=num('shoulder'),sbw=num('sitbone');
 var st=+$('style').value,fx=+$('flex').value;
 var SA=isNaN(num('sa'))?73.5:num('sa'),sr=SA*Math.PI/180;
 var L=isNaN(num('stemL'))?90:num('stemL'),th=(+$('stemA').value)*Math.PI/180;
 var sp=isNaN(num('spacer'))?20:num('spacer'),br=isNaN(num('barreach'))?80:num('barreach');
 var o1='',o2='',o3='';
 var drop=[20,50,80][st]+[-20,0,15][fx];
-var recCrank=170;
+var recCrank=165;
 if(!isNaN(inseam)){
  var SH=inseam*8.83;
- recCrank=inseam<75?165:inseam<=83?170:172.5;
+ recCrank=inseam<74?160:inseam<79?165:inseam<=85?170:172.5;
  o1+=row('座墊高度（BB→座墊上緣）',Math.round(SH)+' mm');
  o1+=row('傳統車架尺寸（座管 c-t，僅參考）',(inseam*.65).toFixed(1)+' cm');
- o1+=row('曲柄長度參考（依跨下長）',recCrank+' mm <a class="btn btn-accent" style="margin-left:6px;padding:2px 7px;font-size:11px;" href="../gear-calc/index.html?crank='+recCrank+'&scenario=pressure">比較齒比壓力 →</a>');
+ o1+=row('現代短曲柄建議（依跨下長）',recCrank+' mm <a class="btn btn-accent" style="margin-left:6px;padding:2px 7px;font-size:11px;" href="../gear-calc/index.html?crank='+recCrank+'&scenario=pressure">比較齒比壓力 →</a>');
+}
+if(!isNaN(sbw)&&sbw>60&&sbw<200){
+ var swLo=Math.round(sbw+20),swHi=Math.round(sbw+25);
+ o1+=row('建議坐墊寬度（坐骨 +20~25mm）',swLo+' – '+swHi+' mm');
 }
 if(!isNaN(torso)&&!isNaN(arm)){
  var D=(torso+arm)*10*.49+[-15,0,15][st];
@@ -411,7 +417,7 @@ if(!isNaN(rot))o3+=row('下把平段',rot+'°'+chip(rot>=-8&&rot<=0,rot>=-8&&rot
 if(!isNaN(hd))o3+=row('煞變把上表面',hd+'°'+chip(hd>=0&&hd<=10,hd>=0&&hd<=10?'0~+10° 範圍':hd>10?'偏上翹':'偏下傾'));
 if(!o3)o3='<p class="note">填入角度即時檢查。目標：下把 −8~0°，煞變把 0~+10°。</p>';
 $('r1').innerHTML=o1;$('r2').innerHTML=o2;$('r3').innerHTML=o3;
-var ids=['inseam','torso','arm','shoulder','sa','nose','fr','fs','stemL','spacer','barreach','rot','hood','stemA','style','flex'],s={};
+var ids=['inseam','torso','arm','shoulder','sitbone','sa','nose','fr','fs','stemL','spacer','barreach','rot','hood','stemA','style','flex'],s={};
 ids.forEach(function(i){s[i]=$(i).value});try{localStorage.setItem('dbfit',JSON.stringify(s))}catch(e){}
 }
 function sym(){var h='';document.querySelectorAll('#syms input:checked').forEach(function(c){var s=SY[+c.dataset.i];h+='<li><b>'+s[0]+'：</b>'+s[1]+'</li>'});
