@@ -707,6 +707,7 @@ const forbiddenPatterns = [
     /__ROUTES_DATA__/,
     /__ROUTE_NAME__/,
     /__ROUTE_JSON__/,
+    /__ROUTE_GEO_URL__/,
     /__BASEMAPS_JSON__/,
     /claude\.ai\/artifact/i,
     /cdn\.jsdelivr\.net/i,
@@ -812,7 +813,8 @@ new vm.Script(maintScript[1], { filename: 'maintenance/inline.js' });
 
 const routesHtml = fs.readFileSync(path.join('routes', 'index.html'), 'utf8');
 assert(routesHtml.includes('桃林鐵馬道'), 'routes must include Taolin Bikeway');
-assert(routesHtml.includes('renderThumbSvg') && routesHtml.includes('renderProfileSvg'), 'routes must include SVG thumb and grade profile renderers');
+assert(routesHtml.includes('renderThumbWithMap') && routesHtml.includes('openRouteModal') && routesHtml.includes('wmts.nlsc.gov.tw/wmts/EMAP01') && routesHtml.includes('renderProfileSvg'), 'routes must include map-backed SVG thumb, modal, NLSC EMAP01 and grade profile renderers');
+assert(routesHtml.includes('rmSlopeSvgHost') && routesHtml.includes('hoverMarker'), 'routes modal must include synchronized slope strip and hover marker');
 assert(routesHtml.includes('strict-origin-when-cross-origin'), 'routes must enforce strict-origin-when-cross-origin for OSM/CyclOSM tiles');
 assert(!/61號|家門口/.test(routesHtml), 'routes must NOT contain any private home address info');
 const routesScript = routesHtml.match(/<script>([\s\S]*?)<\/script>/i);
@@ -824,6 +826,7 @@ const r01DetailHtml = fs.readFileSync(path.join('routes', 'R01', 'index.html'), 
 assert(r01DetailHtml.includes('strict-origin-when-cross-origin'), 'route detail must enforce referrer policy');
 assert(r01DetailHtml.includes('assets/vendor/leaflet/leaflet.js'), 'route detail must lazy-load vendored Leaflet');
 assert(r01DetailHtml.includes('wmts.nlsc.gov.tw/wmts/EMAP5'), 'route detail must include NLSC EMAP5 basemap');
+assert(r01DetailHtml.includes('detailEleSvgHost') && r01DetailHtml.includes('hoverMarker'), 'route detail must include synchronized slope strip and hover marker');
 const r01Script = r01DetailHtml.match(/<script>([\s\S]*?)<\/script>/i);
 assert(r01Script, 'route detail missing inline script');
 new vm.Script(r01Script[1], { filename: 'routes/R01/inline.js' });

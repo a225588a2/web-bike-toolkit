@@ -164,6 +164,7 @@ def build_routes(theme_css, nav_tpl):
         # Build dedicated route detail page routes/<id>/index.html
         r_json_str = json.dumps(r_merged, ensure_ascii=False)
         d_html = detail_tpl.replace("__ROUTE_NAME__", r_merged["name"])
+        d_html = d_html.replace("__ROUTE_GEO_URL__", r_merged.get("geoUrl", f"generated/{rid}.geo.js"))
         d_html = d_html.replace("__ROUTE_JSON__", r_json_str)
         d_html = d_html.replace("__BASEMAPS_JSON__", basemaps_json_str)
         d_html = render_shell(d_html, "../..", "__NAV_ROUTES__", theme_css, nav_tpl)
@@ -172,6 +173,7 @@ def build_routes(theme_css, nav_tpl):
     routes_json_str = json.dumps(merged_routes, ensure_ascii=False)
     html = read_text("apps/routes/index.html")
     html = html.replace("__ROUTES_DATA__", routes_json_str)
+    html = html.replace("__BASEMAPS_JSON__", basemaps_json_str)
     html = render_shell(html, "..", "__NAV_ROUTES__", theme_css, nav_tpl)
     write_text("routes/index.html", html)
 
