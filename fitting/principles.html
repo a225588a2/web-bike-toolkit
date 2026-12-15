@@ -248,10 +248,11 @@ h1{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0 0 6px;font-weight:900
 .fp-layout{display:grid;grid-template-columns:390px minmax(0,1fr);gap:20px;align-items:start}
 .fp-sidebar{position:sticky;top:114px;display:flex;flex-direction:column;gap:12px}
 .fp-sidebar details{margin-bottom:0}
-.fp-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.fp-content{display:flex;flex-direction:column;gap:14px}
+.fp-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.fp-col{display:flex;flex-direction:column;gap:14px;min-width:0}
 .fp-content details{margin-bottom:0}
-.fp-span-2{grid-column:1 / -1}
-@media(max-width:1200px){.fp-content{grid-template-columns:1fr}.fp-span-2{grid-column:auto}}
+@media(max-width:1200px){.fp-cols{grid-template-columns:1fr}}
 @media(max-width:960px){.fp-layout{grid-template-columns:1fr}.fp-sidebar{position:static}}
 @media(max-width:768px){main{padding:14px 12px 56px}.bar{top:80px;padding:8px 12px}}
 details{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:12px}
@@ -330,10 +331,10 @@ select,input[type=text]{font:14px var(--mono);color:var(--ink);background:var(--
 </aside>
 
 <div class="fp-content">
-<details open class="fp-span-2"><summary><span class="n">01</span>十條心法</summary><div class="body">
+<details open><summary><span class="n">01</span>十條心法</summary><div class="body">
 <div class="rule"><i>1</i><div><b>Fit 為了三件事：</b>選對零件、避免運動傷害、提高輸出。不是追求某個「標準數字」，而是調到你能長時間舒服且有力。</div></div>
 <div class="rule"><i>2</i><div><b>公式只是起點。</b>不同公式網站算出的數值常有出入，取區間或中間值，再用實騎驗證。</div></div>
-<div class="rule"><i>3</i><div><b>由下而上：</b>卡踏 → 座墊高度 → 座墊前後 → 座墊角度 → 把手。上面的設定會被下面的改變牽動。</div></div>
+<div class="rule"><i>3</i><div><b>由下而上：</b>踏點（卡踏／平踏）→ 座墊高度 → 座墊前後 → 座墊角度 → 把手。上面的設定會被下面的改變牽動。</div></div>
 <div class="rule"><i>4</i><div><b>一次只改一個變數，</b>改完騎 2–3 次再判斷。同時改兩個就無法知道哪個有效。</div></div>
 <div class="rule"><i>5</i><div><b>重量分配：</b>有網友形容理想狀態是腳承擔大部分、座墊與把手各占小部分。雙手若在「撐」身體，通常是座墊前傾、把手太低或 reach 太長。</div></div>
 <div class="rule"><i>6</i><div><b>座墊水平優先。</b>座墊前傾會把體重推到手上，造成手麻、虎口痛，除非有明確原因，先回到水平。</div></div>
@@ -344,6 +345,8 @@ select,input[type=text]{font:14px var(--mono);color:var(--ink);background:var(--
 <div class="call">不適持續超過 1–2 週、麻木範圍擴大或肌力下降，請先就醫，不要只靠調整。</div>
 </div></details>
 
+<div class="fp-cols">
+<div class="fp-col">
 <details open><summary><span class="n">04</span>座墊：挑選、高度、前後、角度</summary><div class="body">
 <h4>挑選與寬度</h4><ul>
 <li>經驗公式：<strong>坐骨寬度 + 20–25mm</strong>（男性坐骨約 100–140mm、女性約 110–150mm；前傾騎姿可偏窄、直立騎姿可略寬）。</li>
@@ -359,12 +362,28 @@ select,input[type=text]{font:14px var(--mono);color:var(--ink);background:var(--
 <h4>角度</h4><ul><li>先用水平儀設定 0°。會陰壓迫可先試鼻端微下傾 <b>0.5–1.5°</b>（每次微調不超過 1°）；若往前滑，應檢視 reach 與落差，不建議靠鼻頭上翹止滑。</li></ul>
 </div></details>
 
-<details open><summary><span class="n">05</span>把手與煞變把</summary><div class="body">
+<details open><summary><span class="n">06</span>踏點與腳：平踏／卡踏</summary><div class="body">
+<h4>平踏（非卡踏）</h4><ul>
+<li><b>踩踏支點：</b>以「前腳掌第一蹠骨球」（腳掌最寬處）對準踏板軸心或略偏後方 0–10mm；避免用足弓（腳心）或腳尖硬踩，長途休閒或顛簸下坡可略往足中偏前移以增加穩定。</li>
+<li><b>自然腳位：</b>雙腳左右站距與腳尖朝向依自然站姿微外八即可，不需強求兩腳完全平行。</li>
+<li><b>鞋底與踏面：</b>選鞋底平整且具一定支撐硬度的運動鞋或平踏鞋，避免過軟跑鞋造成足底酸麻與洩力；踏面寬度與止滑釘應能穩固托住前腳掌。</li>
+<li><b>換鞋複查座高：</b>不同運動鞋與卡鞋鞋底厚度差可達 5–15mm，換穿厚底鞋或從平踏改卡踏後，務必重新以腳跟快檢法微調座墊高度。</li>
+</ul>
+<h4>卡踏</h4><ul>
+<li>前後：卡踏中心約對齊第一蹠骨頭，長途可略偏後。</li>
+<li>左右與 float：依腳掌自然角度，不要為了對稱強行鎖死。</li>
+<li>腳趾麻：先檢查卡踏是否過前、鞋寬是否合腳、鞋帶／旋鈕是否過緊。</li>
+<li>每次只移動 2–3mm，改前先在鞋底描線記錄原位。</li></ul>
+</div></details>
+</div>
+
+<div class="fp-col">
+<details open><summary><span class="n">05</span><span class="vf">把手、握把與煞把</span><span class="vd">把手與煞變把</span></summary><div class="body">
 <div class="vf">
 <h4>平把</h4><ul>
 <li>目標是手腕接近中立：把手旋轉（sweep 向後的角度）讓手背與前臂近一直線。</li>
 <li>Reach 以「座墊鼻到握把」衡量，過長會壓手與肩頸；縮短龍頭或墊高。</li>
-<li>握把形狀要符合手掌，必要時加 bar end 以增加握位。</li></ul>
+<li>握把形狀要符合手掌（如人間肉球減壓握把），必要時加 bar end（副把）增加換握位；煞把角度約向下 20–35° 讓食指延伸成直線。</li></ul>
 </div>
 <div class="vd">
 <h4>彎把：把手旋轉</h4><ul>
@@ -381,15 +400,8 @@ select,input[type=text]{font:14px var(--mono);color:var(--ink);background:var(--
 </div>
 <h4>Reach 與落差：判斷順序</h4><ul>
 <li>先看症狀：頸肩痠、手麻 → reach 過長或把手過低；下背痛、座墊滑動 → 同樣先排除 reach 與座高。</li>
-<li>再用龍頭長度與角度微調（長度改 reach，角度與墊圈改 stack），計算見計算機。</li>
+<li>再用龍頭長度與角度微調（長度改 reach，角度與墊圈改 stack），計算見 <a href="./index.html" style="color:var(--blue)">Fit 計算機</a>。</li>
 <li>買新車時用 Stack／Reach 比對廠商幾何表，成車能調整的幅度有限，車架太大或太小很難靠龍頭彌補。</li></ul>
-</div></details>
-
-<details open><summary><span class="n">06</span>卡踏與腳</summary><div class="body"><ul>
-<li>前後：卡踏中心約對齊第一蹠骨頭，長途可略偏後。</li>
-<li>左右與 float：依腳掌自然角度，不要為了對稱強行鎖死。</li>
-<li>腳趾麻：先檢查卡踏是否過前、鞋寬是否合腳、鞋帶／旋鈕是否過緊。</li>
-<li>每次只移動 2–3mm，改前先在鞋底描線記錄原位。</li></ul>
 </div></details>
 
 <details open><summary><span class="n">07</span>常見迷思</summary><div class="body"><ul>
@@ -413,22 +425,24 @@ select,input[type=text]{font:14px var(--mono);color:var(--ink);background:var(--
 </div></details>
 </div>
 </div>
+</div>
+</div>
 </main>
 <script>
 var $=function(i){return document.getElementById(i)};
-var ST=[['記錄現況：拍照＋座高、前後、把手高度、reach'],['量身體：跨下長、軀幹、手臂、肩寬'],['設定卡踏位置（先定踏點）'],['座墊高度：公式起點＋膝角驗證'],['座墊前後：KOPS 起點，之後重新確認高度'],['座墊角度回到水平'],
-['平把：握把旋轉、reach 與龍頭、墊圈高度','f'],['彎把：把手旋轉、煞變把角度與位置、龍頭與墊圈','d'],['訓練台踩 15–20 分鐘，側面與背面錄影'],['每次只改一項，騎 2–3 次再評估並記錄']];
+var ST=[['記錄現況：拍照＋座高、前後、把手高度、reach'],['量身體：跨下長、軀幹、手臂、肩寬'],['設定踏點（卡踏鎖片／平踏前腳掌踩踏位置）'],['座墊高度：公式起點＋腳跟快檢與膝角驗證'],['座墊前後：KOPS 起點，之後重新確認高度'],['座墊角度回到水平'],
+['平把：握把旋轉、煞把角度、reach 與龍頭、墊圈高度','f'],['彎把：把手旋轉、煞變把角度與位置、龍頭與墊圈','d'],['訓練台或實騎測試，側面與背面錄影檢視姿勢'],['每次只改一項，騎 2–3 次再評估並記錄']];
 var SY=[
-['手掌麻／虎口痛','體重壓在手上、手腕背屈、座墊前傾','墊高或縮短龍頭；轉把手讓手腕近中立；加 bar end 換握位','煞變把上表面約水平；座墊回水平；縮短 reach 或墊高；常換握位（上把／煞變把／下把）'],
-['頸肩痠痛','reach 過長或把手過低，需長時間仰頭','縮短龍頭、墊高','降低落差（墊高）、縮短龍頭；柔軟度低時選淺 drop 把手'],
-['下背痛','座墊過低、reach 過長、核心疲勞','先檢查座高再縮短 reach','同左，並確認把手落差沒有超過柔軟度'],
-['會陰麻痛／坐骨痛','座墊角度或寬度不合、座高過高、骨盆被迫前傾','座墊水平或略下傾；換合適寬度；檢查座高','同左；若落差太大，骨盆前傾加重壓迫，先提高把手'],
+['手掌麻／虎口痛','體重壓在手上、手腕背屈、座墊前傾','墊高或縮短龍頭；旋轉平把讓手背與前臂近直線；換減壓握把或加 bar end 換握位','煞變把上表面約水平；座墊回水平；縮短 reach 或墊高；常換握位（上把／煞變把／下把）'],
+['頸肩痠痛','reach 過長或把手過低，需長時間仰頭','縮短龍頭、墊高龍頭或選略微上揚角度','降低落差（加墊圈／反裝龍頭）、縮短龍頭；柔軟度低時選短 reach 淺 drop 彎把'],
+['下背痛','座墊過低、reach 過長、核心疲勞','先檢查座高是否過低，再縮短龍頭或提高把手高度','先檢查座高是否過低，再縮短龍頭或墊高把手，並確認落差沒有超過核心與柔軟度負荷'],
+['會陰麻痛／坐骨痛','座墊角度或寬度不合、座高過高、骨盆被迫前傾','座墊回水平或鼻端微下傾 0.5–1.5°；換合適坐骨寬度；檢查座高是否過高','座墊回水平或鼻端微下傾 0.5–1.5°；換合適坐骨寬度；若落差過大迫使骨盆前傾加重壓迫，先墊高把手'],
 ['手往前滑','把手過低、座墊鼻上翹或下傾過多','提高把手；座墊回水平','提高把手；下把角度不要過度下傾；座墊回水平'],
-['膝蓋前側痛','座墊過低、卡踏過前','提高座墊、卡踏後移','同左'],
-['膝蓋後側／大腿後側緊','座墊過高','降低座墊','同左'],
-['膝蓋內／外側痛','卡踏左右位置、float、座墊前後','調卡踏左右；檢查座墊前後','同左'],
-['腳趾麻','卡踏過前、鞋窄、鞋帶過緊','卡踏後移、換合腳鞋、放鬆鞋帶','同左'],
-['髖關節夾擠／踩踏卡卡','曲柄過長或落差過大，使上死點大腿頂到腹部','換較短曲柄（如 165mm）或略墊高把手；縮短曲柄後座墊須等量微調增高','同左，並確認落差未超過柔軟度']];
+['膝蓋前側痛','座墊過低、踏點過前（卡踏或平踏）','提高座墊（每次 2–3mm）、踏點／前腳掌踩踏位置略微後移','提高座墊（每次 2–3mm）、將卡踏鎖片／平踏踩踏點略微後移；若更換短曲柄後須重新確認座高'],
+['膝蓋後側／大腿後側緊','座墊過高','降低座墊（每次 2–3mm），避免下死點腿伸太直或骨盆左右晃動','降低座墊（每次 2–3mm），避免下死點腿伸太直或骨盆左右晃動'],
+['膝蓋內／外側痛','踏點左右偏移、鎖片或腳掌角度不自然、座墊前後不當','依自然外八角度踩在平踏上，調整左右站距或卡踏鎖片；檢查座墊前後','調整卡踏鎖片左右與旋轉角（保留適度 float），或採自然站姿角度踩平踏；檢查座墊前後'],
+['腳趾麻','踏點過前、鞋寬不足、鞋底太軟或鞋帶過緊','踩點改以第一蹠骨球對軸心或略偏後；換鞋底較硬且前掌寬裕的鞋；放鬆鞋帶','卡踏鎖片／踩點略為後移、換前掌寬裕且鞋底支撐夠硬的鞋，並放鬆過緊鞋帶或旋鈕'],
+['髖關節夾擠／踩踏卡卡','曲柄過長或把手落差過大，使上死點大腿頂到腹部','換較短曲柄（如 165mm）或墊高把手減少折疊角；縮短曲柄後座墊須等量微調增高','換較短曲柄（如 165mm）或減少把手落差（墊高龍頭）；縮短曲柄後座墊須等量微調增高']];
 var v='d';try{v=localStorage.getItem('fp-v')||'d'}catch(e){}
 function setV(x){v=x;document.body.setAttribute('data-v',x);document.querySelectorAll('#seg button').forEach(function(b){b.classList.toggle('on',b.dataset.v===x)});try{localStorage.setItem('fp-v',x)}catch(e){}buildSteps();showSym()}
 document.querySelectorAll('#seg button').forEach(function(b){b.onclick=function(){setV(b.dataset.v)}});

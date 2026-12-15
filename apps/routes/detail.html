@@ -114,6 +114,14 @@
             touch-action: none;
         }
         .ele-wrap svg { width: 100%; height: auto; display: block; cursor: crosshair; }
+        .ele-head-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
         .ele-readout {
             display: flex;
             justify-content: space-between;
@@ -121,9 +129,65 @@
             flex-wrap: wrap;
             font-size: 12.5px;
             color: var(--wbt-accent-cyan);
-            margin-bottom: 6px;
             font-family: var(--wbt-font-mono);
             font-weight: 700;
+        }
+        .rd-grade-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 11px;
+            color: var(--wbt-text-secondary);
+        }
+        .rd-surface-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+        .rd-fs-title {
+            display: none;
+            font-size: 13px;
+            color: var(--wbt-text-secondary);
+            font-weight: 600;
+        }
+        body.rd-fullscreen { overflow: hidden; }
+        body.rd-fullscreen .wbt-nav,
+        body.rd-fullscreen .rd-crumb,
+        body.rd-fullscreen .rd-hero,
+        body.rd-fullscreen #rdSidebar {
+            display: none !important;
+        }
+        body.rd-fullscreen .rd-wrap {
+            padding: 10px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        body.rd-fullscreen .rd-grid {
+            display: block;
+            flex: 1;
+            min-height: 0;
+        }
+        body.rd-fullscreen .rd-main-col {
+            height: 100%;
+        }
+        body.rd-fullscreen #rdMapCard {
+            height: 100%;
+            margin-bottom: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 12px 14px;
+        }
+        body.rd-fullscreen .rd-fs-title { display: inline; }
+        body.rd-fullscreen .map-shell {
+            flex: 1 1 auto;
+            height: auto;
+            min-height: 220px;
+        }
+        body.rd-fullscreen .ele-wrap svg {
+            max-height: 120px;
         }
         .ele-tooltip {
             display: none;
@@ -188,11 +252,14 @@
     <section class="rd-hero" id="rdHero"></section>
 
     <div class="rd-grid">
-        <div>
-            <section class="rd-card">
+        <div class="rd-main-col">
+            <section class="rd-card" id="rdMapCard">
                 <h2>
-                    <span>🗺️ 互動路線地圖與橫列坡度剖析</span>
-                    <button class="bm-btn" id="recenterBtn" type="button">⌖ 置中路線</button>
+                    <span>🗺️ 互動路線地圖與橫列坡度剖析 <span class="rd-fs-title" id="rdFsTitle"></span></span>
+                    <span style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button class="bm-btn" id="recenterBtn" type="button">⌖ 置中路線</button>
+                        <button class="bm-btn" id="fullscreenBtn" type="button" title="放大全畫面並暫時隱藏其他資訊卡片">⛶ 放大全畫面</button>
+                    </span>
                 </h2>
                 <div class="basemap-bar" id="basemapBar"></div>
                 <div class="map-shell">
@@ -201,9 +268,19 @@
                 <div class="map-fallback-msg" id="mapFallbackMsg"></div>
 
                 <div class="ele-wrap" style="margin-top:12px;">
-                    <div class="ele-readout">
-                        <span id="eleReadoutText">移動滑鼠至坡度地圖檢視路段坡度與地圖位置</span>
-                        <span id="eleRangeLabel" style="color:var(--wbt-text-secondary); font-weight:500;"></span>
+                    <div class="ele-head-row">
+                        <div class="ele-readout">
+                            <span id="eleReadoutText">移動滑鼠至坡度地圖檢視路段坡度與地圖位置</span>
+                            <span id="eleRangeLabel" style="color:var(--wbt-text-secondary); font-weight:500;"></span>
+                        </div>
+                        <div class="rd-grade-legend">
+                            <span><i class="rd-surface-dot" style="background:#64748b;"></i>平路 &lt;1%</span>
+                            <span><i class="rd-surface-dot" style="background:#34d399;"></i>1–3%</span>
+                            <span><i class="rd-surface-dot" style="background:#facc15;"></i>3–6%</span>
+                            <span><i class="rd-surface-dot" style="background:#fb923c;"></i>6–9%</span>
+                            <span><i class="rd-surface-dot" style="background:#f87171;"></i>9–12%</span>
+                            <span><i class="rd-surface-dot" style="background:#c084fc;"></i>12%+</span>
+                        </div>
                     </div>
                     <div class="ele-tooltip" id="eleTooltip"></div>
                     <div id="detailEleSvgHost"></div>
@@ -232,13 +309,13 @@ const BASEMAPS = __BASEMAPS_JSON__;
 
     var r = ROUTE_DATA;
     document.getElementById('rdMetaBadge').textContent = r.region + ' · ' + (r.districts || []).join(' / ') + ' · ' + r.levelLabel;
+    document.getElementById('rdFsTitle').textContent = '｜ ' + r.name + '（' + r.distanceKm + ' km · +' + r.ascentM + '/-' + r.descentM + 'm）';
     document.getElementById('rdHero').innerHTML =
         '<h1>' + r.name + '</h1>' +
         '<p style="color:var(--wbt-text-secondary); font-size:14px;">' + (r.distanceNote || r.surface) + '</p>';
 
     var gpxHref = '../' + r.gpxUrl;
     var gmapHref = 'https://www.google.com/maps/dir/?api=1&destination=' + r.start[0] + ',' + r.start[1] + '&travelmode=bicycling';
-    var gearHref = '../../gear-calc/index.html?scenario=speed&name=' + encodeURIComponent(r.name.split('（')[0] + ' 巡航設定');
 
     var surfHtml = (r.surfaces && r.surfaces.length)
         ? '<div style="margin-bottom:12px;">' +
@@ -273,7 +350,6 @@ const BASEMAPS = __BASEMAPS_JSON__;
             '<div class="rd-actions">' +
                 '<a class="r-link-btn" href="' + gpxHref + '" download="' + r.id + '.gpx">⬇️ 下載乾淨 GPX</a>' +
                 '<a class="r-link-btn" href="' + gmapHref + '" target="_blank" rel="noopener">📍 Google 起點導航 ↗</a>' +
-                '<a class="r-link-btn" href="' + gearHref + '">⚙️ 齒比試算 →</a>' +
                 refsHtml +
             '</div>' +
         '</div>' +
@@ -399,6 +475,26 @@ const BASEMAPS = __BASEMAPS_JSON__;
         mapInstance.fitBounds([[geo.bbox[1], geo.bbox[0]], [geo.bbox[3], geo.bbox[2]]], { padding: [24, 24] });
         document.getElementById('recenterBtn').addEventListener('click', function () {
             mapInstance.fitBounds([[geo.bbox[1], geo.bbox[0]], [geo.bbox[3], geo.bbox[2]]], { padding: [24, 24] });
+        });
+    }
+
+    var fsBtn = document.getElementById('fullscreenBtn');
+    function setFullscreen(isFs) {
+        document.body.classList.toggle('rd-fullscreen', isFs);
+        fsBtn.classList.toggle('active', isFs);
+        fsBtn.textContent = isFs ? '✕ 退出全畫面' : '⛶ 放大全畫面';
+        setTimeout(function () {
+            if (mapInstance) mapInstance.invalidateSize();
+        }, 50);
+    }
+    if (fsBtn) {
+        fsBtn.addEventListener('click', function () {
+            setFullscreen(!document.body.classList.contains('rd-fullscreen'));
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && document.body.classList.contains('rd-fullscreen')) {
+                setFullscreen(false);
+            }
         });
     }
 

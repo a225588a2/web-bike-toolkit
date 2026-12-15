@@ -73,9 +73,9 @@
    - GPX 解析清理僅濾除重複點（`< 1 m`）與來回折返異常尖刺，不可單純因相鄰點距離 `> 200 m` 就丟點（如 Komoot 規劃路線在直線段常見大間距節點）。
    - 重採樣 10 m → `median(5)` + `Gaussian(4.5)` 平滑 → 遲滯門檻 `5 m` 計爬升/下降 → `150 m` 視窗坡度 → 合併 `< 0.2 km` 微小片段。
    - **統一坡度絕對值標記（無「下坡」分類）**：因公開路線無法預判騎士從哪一端起騎，坡度分級與 `profile.bins`、`maxGradePct`、懸停讀數一律採 **`abs(grade)`**（6 級：`平路 <1%` / `緩坡 1–3%` / `中緩坡 3–6%` / `陡坡 6–9%` / `硬坡 9–12%` / `極陡 12%+`），嚴禁出現 `down`（「下坡」）分類或正負號方向誤導。
-4. **卡片展開互動地圖與橫列坡度聯動**：
-   - `routes/index.html` 點擊卡片展開 `#routeModal`（同步 `#ID` URL Hash），立即載入本地 Leaflet 地圖與下方橫列坡度剖面 `#rmSlopeSvgHost`；獨立頁 `routes/<ID>/index.html` 亦預設自動載入。
-   - 滑鼠於坡度條移動時，透過 `binarySearchDist` 對應距離索引，同步更新坡度準線、懸浮讀數與 Leaflet 軌道上的 `hoverMarker`。
+4. **單一詳情頁與全螢幕地圖＋橫列坡度聯動**：
+   - `routes/index.html` 僅負責卡片預覽與篩選（透過 `sessionStorage` 記住篩選與捲動位置，相容 `#ID` 導向），點擊卡片直接進入獨立詳情頁 `routes/<ID>/index.html`；不重複維護列表彈窗，也不連向 `gear-calc`（避免覆寫使用者已儲存的齒比設定）。
+   - `routes/<ID>/index.html` 載入本地 Leaflet 地圖、6 級坡度圖例（`.rd-grade-legend`）與橫列坡度剖面 `#detailEleSvgHost`，提供「⛶ 放大全畫面」（`.rd-fullscreen` 暫時隱藏其他資訊卡與導覽列，只留全幅地圖＋坡度剖析）與 `Esc` 還原；滑鼠於坡度條移動時透過 `binarySearchDist` 同步更新讀數與軌道 `hoverMarker`。
 5. **新增路線標準步驟**：
    1. 放入無私人住址的公開路線 `apps/routes/gpx/<ID>.gpx`。
    2. 在 `apps/routes/data/routes_data.json` 新增對應物件（含 `source`、`license`、`surfaces` 占比加總 `100%`）。

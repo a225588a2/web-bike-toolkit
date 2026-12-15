@@ -743,7 +743,10 @@ assert(fitCalcHtml.includes('./geometry.html?rt='), 'fitting/index.html must lin
 assert(fitCalcHtml.includes('../gear-calc/index.html?crank='), 'fitting/index.html must link crank recommendation to gear-calc');
 assert(fitPrincHtml.includes('../fitting/index.html') && fitPrincHtml.includes('../fitting/geometry.html'), 'fitting/principles.html must link cleanly via topbar within fitting/');
 assert(fitPrincHtml.includes('wbt-tool-group group-active'), 'fitting/principles.html must highlight Fitting group in topbar');
+assert(!fitPrincHtml.includes('同左'), 'fitting/principles.html must not contain copy-pasted 同左 text');
+assert(fitPrincHtml.includes('平踏（非卡踏）'), 'fitting/principles.html must cover flat-pedal setup principles');
 assert(fitGeomHtml.includes('wbt_fit_target'), 'fitting/geometry.html must support loading wbt_fit_target');
+assert(fitGeomHtml.includes('墊圈與頭碗上蓋') && fitGeomHtml.includes('龍頭長度與角度') && fitGeomHtml.includes('把手規格'), 'fitting/geometry.html must explain stem, spacers, and handlebar geometry');
 [fitCalcHtml, fitPrincHtml, fitGeomHtml].forEach((srcHtml, idx) => {
     const m = srcHtml.match(/<script>([\s\S]*?)<\/script>/i);
     assert(m, `fitting page ${idx} missing script`);
@@ -813,9 +816,8 @@ new vm.Script(maintScript[1], { filename: 'maintenance/inline.js' });
 
 const routesHtml = fs.readFileSync(path.join('routes', 'index.html'), 'utf8');
 assert(routesHtml.includes('桃林鐵馬道'), 'routes must include Taolin Bikeway');
-assert(routesHtml.includes('renderThumbWithMap') && routesHtml.includes('openRouteModal') && routesHtml.includes('wmts.nlsc.gov.tw/wmts/EMAP01') && routesHtml.includes('renderProfileSvg'), 'routes must include map-backed SVG thumb, modal, NLSC EMAP01 and grade profile renderers');
-assert(routesHtml.includes('rmSlopeSvgHost') && routesHtml.includes('hoverMarker'), 'routes modal must include synchronized slope strip and hover marker');
-assert(!routesHtml.includes("down: '下坡'") && !routesHtml.includes('</i>下坡'), 'routes slope bins must be direction-agnostic without downhill bin');
+assert(routesHtml.includes('renderThumbWithMap') && routesHtml.includes('data-route-href') && routesHtml.includes('wmts.nlsc.gov.tw/wmts/EMAP01') && routesHtml.includes('renderProfileSvg'), 'routes must include map-backed SVG thumb, direct detail links, NLSC EMAP01 and grade profile renderers');
+assert(!routesHtml.includes('gear-calc/index.html?scenario=') && !routesHtml.includes('齒比試算'), 'routes list must not link to gear-calc with scenario overwrite');
 assert(routesHtml.includes('strict-origin-when-cross-origin'), 'routes must enforce strict-origin-when-cross-origin for OSM/CyclOSM tiles');
 assert(!/61號|家門口/.test(routesHtml), 'routes must NOT contain any private home address info');
 const routesScript = routesHtml.match(/<script>([\s\S]*?)<\/script>/i);
@@ -828,6 +830,8 @@ assert(r01DetailHtml.includes('strict-origin-when-cross-origin'), 'route detail 
 assert(r01DetailHtml.includes('assets/vendor/leaflet/leaflet.js'), 'route detail must lazy-load vendored Leaflet');
 assert(r01DetailHtml.includes('wmts.nlsc.gov.tw/wmts/EMAP5'), 'route detail must include NLSC EMAP5 basemap');
 assert(r01DetailHtml.includes('detailEleSvgHost') && r01DetailHtml.includes('hoverMarker'), 'route detail must include synchronized slope strip and hover marker');
+assert(r01DetailHtml.includes('rd-grade-legend') && r01DetailHtml.includes('fullscreenBtn') && r01DetailHtml.includes('rd-fullscreen'), 'route detail must include 6-level grade legend and fullscreen map toggle');
+assert(!r01DetailHtml.includes('gear-calc/index.html?scenario=') && !r01DetailHtml.includes('齒比試算'), 'route detail must not link to gear-calc with scenario overwrite');
 assert(!r01DetailHtml.includes("down: '下坡'"), 'route detail slope bins must be direction-agnostic without downhill bin');
 const r01Stats = JSON.parse(fs.readFileSync(path.join('apps', 'routes', 'generated', 'R01.stats.json'), 'utf8'));
 assert(r01Stats.profile.bins.every(b => b.bin !== 'down'), 'R01 stats profile bins must not contain down bin');
