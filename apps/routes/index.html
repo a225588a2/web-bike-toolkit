@@ -535,12 +535,12 @@
                 <div class="rm-slope-bar-head">
                     <div class="rm-slope-readout" id="rmSlopeReadout">移動滑鼠至下方橫列坡度地圖，即可顯示路段坡度並同步定位地圖圓點</div>
                     <div class="rm-grade-legend">
-                        <span><i class="r-surface-dot" style="background:#60a5fa;"></i>下坡</span>
                         <span><i class="r-surface-dot" style="background:#64748b;"></i>平路 &lt;1%</span>
                         <span><i class="r-surface-dot" style="background:#34d399;"></i>1–3%</span>
                         <span><i class="r-surface-dot" style="background:#facc15;"></i>3–6%</span>
                         <span><i class="r-surface-dot" style="background:#fb923c;"></i>6–9%</span>
-                        <span><i class="r-surface-dot" style="background:#f87171;"></i>9%+</span>
+                        <span><i class="r-surface-dot" style="background:#f87171;"></i>9–12%</span>
+                        <span><i class="r-surface-dot" style="background:#c084fc;"></i>12%+</span>
                     </div>
                 </div>
                 <div class="rm-slope-svg-wrap" id="rmSlopeWrap">
@@ -559,7 +559,6 @@ const BASEMAPS = __BASEMAPS_JSON__;
 
 (function () {
     var BIN_COLORS = {
-        down: '#60a5fa',
         flat: '#64748b',
         easy: '#34d399',
         mod: '#facc15',
@@ -568,7 +567,6 @@ const BASEMAPS = __BASEMAPS_JSON__;
         extreme: '#c084fc'
     };
     var BIN_LABELS = {
-        down: '下坡',
         flat: '平路',
         easy: '緩坡',
         mod: '中緩坡',
@@ -831,12 +829,12 @@ const BASEMAPS = __BASEMAPS_JSON__;
         function sy(e) { return H - padBot - ((e - baseE) / spanE) * (H - padTop - padBot); }
 
         function gradeLabelFor(g) {
-            if (g < -1) return BIN_LABELS.down;
-            if (g < 1) return BIN_LABELS.flat;
-            if (g < 3) return BIN_LABELS.easy;
-            if (g < 6) return BIN_LABELS.mod;
-            if (g < 9) return BIN_LABELS.steep;
-            if (g < 12) return BIN_LABELS.hard;
+            var ag = Math.abs(g);
+            if (ag < 1) return BIN_LABELS.flat;
+            if (ag < 3) return BIN_LABELS.easy;
+            if (ag < 6) return BIN_LABELS.mod;
+            if (ag < 9) return BIN_LABELS.steep;
+            if (ag < 12) return BIN_LABELS.hard;
             return BIN_LABELS.extreme;
         }
 
@@ -848,8 +846,8 @@ const BASEMAPS = __BASEMAPS_JSON__;
             var targetD = ratio * maxD;
             var idx = binarySearchDist(dists, targetD, function (v) { return v; });
             var px = sx(dists[idx]), py = sy(eles[idx]);
-            var gVal = grades[idx];
-            var gText = (gVal >= 0 ? '+' : '') + gVal.toFixed(1) + '%';
+            var gVal = Math.abs(grades[idx]);
+            var gText = gVal.toFixed(1) + '%';
 
             crossEl.setAttribute('x1', px.toFixed(1));
             crossEl.setAttribute('x2', px.toFixed(1));

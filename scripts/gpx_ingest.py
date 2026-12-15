@@ -26,8 +26,7 @@ GEN_DIR = os.path.join(ROUTES_DIR, "generated")
 EARTH_RADIUS_M = 6371000.0
 
 GRADE_BINS = [
-    ("down", -999.0, -1.0, "下坡", "#60a5fa"),
-    ("flat", -1.0, 1.0, "平路", "#64748b"),
+    ("flat", 0.0, 1.0, "平路 <1%", "#64748b"),
     ("easy", 1.0, 3.0, "緩坡 1–3%", "#34d399"),
     ("mod", 3.0, 6.0, "中緩坡 3–6%", "#facc15"),
     ("steep", 6.0, 9.0, "陡坡 6–9%", "#fb923c"),
@@ -180,8 +179,9 @@ def compute_window_grades(dists_m, eles, window_m=150.0):
 
 
 def grade_to_bin(grade_pct):
+    abs_g = abs(grade_pct)
     for key, lo, hi, _, _ in GRADE_BINS:
-        if lo <= grade_pct < hi:
+        if lo <= abs_g < hi:
             return key
     return "extreme"
 
@@ -323,12 +323,12 @@ def build_profile_data(dists_m, eles_smooth, grades, target_points=120):
 
     dist_km = [round(dists_m[i] / 1000.0, 3) for i in sample_idxs]
     ele_m = [round(eles_smooth[i], 1) for i in sample_idxs]
-    grade_pct = [round(grades[i], 1) for i in sample_idxs]
+    grade_pct = [round(abs(grades[i]), 1) for i in sample_idxs]
 
-    # Merge contiguous grade bins (< 200m merged into neighbor)
+    # Merge contiguous direction-agnostic grade bins (< 200m merged into neighbor)
     raw_segs = []
     for k in range(len(sample_idxs) - 1):
-        g_mid = (grade_pct[k] + grade_pct[k + 1]) / 2.0
+        g_mid = abs((grades[sample_idxs[k]] + grades[sample_idxs[k + 1]]) / 2.0)
         b = grade_to_bin(g_mid)
         d0, d1 = dist_km[k], dist_km[k + 1]
         if raw_segs and raw_segs[-1]["bin"] == b:
@@ -414,8 +414,8 @@ def ingest_route(route_meta):
             print(f"[WARN] {rid}: GPX distance ({total_km:.2f} km) differs >25% from routes_data.json ({manual_km} km)")
 
     net_ele_m = eles_smooth[-1] - eles_smooth[0]
-    avg_grade = (net_ele_m / dists_m[-1]) * 100.0 if dists_m[-1] > 0 else 0.0
-    max_grade = max(grades) if grades else 0.0
+    avg_grade = abs((net_ele_m / dists_m[-1]) * 100.0) if dists_m[-1] > 0 else 0.0
+    max_grade = max((abs(g) for g in grades), default=0.0)
 
     thumb = build_thumb_svg(lats, lons, xy_pts)
     profile = build_profile_data(dists_m, eles_smooth, grades, target_points=120)

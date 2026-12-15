@@ -222,12 +222,12 @@ const BASEMAPS = __BASEMAPS_JSON__;
 
 (function () {
     var BIN_COLORS = {
-        down: '#60a5fa', flat: '#64748b', easy: '#34d399',
-        mod: '#facc15', steep: '#fb923c', hard: '#f87171', extreme: '#c084fc'
+        flat: '#64748b', easy: '#34d399', mod: '#facc15',
+        steep: '#fb923c', hard: '#f87171', extreme: '#c084fc'
     };
     var BIN_LABELS = {
-        down: '下坡', flat: '平路', easy: '緩坡',
-        mod: '中緩坡', steep: '陡坡', hard: '硬坡', extreme: '極陡坡'
+        flat: '平路', easy: '緩坡', mod: '中緩坡',
+        steep: '陡坡', hard: '硬坡', extreme: '極陡坡'
     };
 
     var r = ROUTE_DATA;
@@ -409,12 +409,12 @@ const BASEMAPS = __BASEMAPS_JSON__;
     var tooltipEl = document.getElementById('eleTooltip');
 
     function gradeLabelFor(g) {
-        if (g < -1) return BIN_LABELS.down;
-        if (g < 1) return BIN_LABELS.flat;
-        if (g < 3) return BIN_LABELS.easy;
-        if (g < 6) return BIN_LABELS.mod;
-        if (g < 9) return BIN_LABELS.steep;
-        if (g < 12) return BIN_LABELS.hard;
+        var ag = Math.abs(g);
+        if (ag < 1) return BIN_LABELS.flat;
+        if (ag < 3) return BIN_LABELS.easy;
+        if (ag < 6) return BIN_LABELS.mod;
+        if (ag < 9) return BIN_LABELS.steep;
+        if (ag < 12) return BIN_LABELS.hard;
         return BIN_LABELS.extreme;
     }
 
@@ -425,8 +425,8 @@ const BASEMAPS = __BASEMAPS_JSON__;
         var targetD = ratio * maxD;
         var idx = binarySearchDist(dists, targetD, function (v) { return v; });
         var px = sx(dists[idx]), py = sy(eles[idx]);
-        var gVal = grades[idx];
-        var gText = (gVal >= 0 ? '+' : '') + gVal.toFixed(1) + '%';
+        var gVal = Math.abs(grades[idx]);
+        var gText = gVal.toFixed(1) + '%';
 
         crossEl.setAttribute('x1', px.toFixed(1));
         crossEl.setAttribute('x2', px.toFixed(1));
