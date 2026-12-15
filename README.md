@@ -17,13 +17,16 @@
   - `fitting/geometry.html`（車架幾何圖鑑與比對器）：13 項互動 SVG 圖解與名詞檢索，可一鍵匯入 Fit 計算機目標驗算候選車架。
 - **硬體維護 SOP 與零件相容指南**（`maintenance/index.html`）：
   - 後變 H/L/B 四步調校 SOP、傳動故障排除、改裝後分階路試檢核、700C 輪組規格對照、滾珠花鼓 QR 預壓迫緊 SOP、棘輪座拆法、輻條不對稱校輪、零件相容性防呆（拉線比 / 2x9 STI / BB 軸心 / 直裝盤 Offset / 機械碟碳架 / 碳纖止滑劑 vs 黃油）與系統限定扭力表。
-- **公共單車路線指南**（`routes/index.html`，資料檔 `apps/routes/data/routes_data.json`）：
-  - 以結構化 JSON 維護公開騎乘路線（首發收錄桃園「桃林鐵馬道」），含難度分級、公開起訖點、里程爬升與齒比試算連動，不含任何私人位置資訊。
+- **公共單車路線指南**（`routes/index.html`、`routes/<ID>/index.html`）：
+  - 以 `apps/routes/gpx/<ID>.gpx` ＋ `apps/routes/data/routes_data.json` 驅動 `scripts/gpx_ingest.py` 預處理管線（10m 重採樣、平滑與遲滯爬升、150m 視窗坡度、RDP 簡化、去時間戳乾淨 GPX），產出離線 SVG 路線縮圖／坡度剖面卡片，詳情頁以 Facade 按需載入本地封裝 `Leaflet`（台灣國土測繪 `NLSC EMAP5` / 灰階暗色濾鏡 / `CyclOSM`）。
 
 ## 開發與建置
 
 ```bash
-# 重新組裝所有頁面（輸出至根目錄 index.html, folding-guide/, gear-calc/, fitting/）
+# （若有新增或更新路線 GPX）執行離線 GPX 預處理
+python3 scripts/gpx_ingest.py
+
+# 重新組裝所有頁面（輸出至根目錄 index.html, folding-guide/, gear-calc/, fitting/, maintenance/, routes/）
 python3 scripts/build_all.py
 
 # 資料真實性與結構校驗

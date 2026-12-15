@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>__ROUTE_NAME__ ｜ 公共單車路線詳情</title>
+    <style>
+/* __WBT_THEME_CSS__ */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--wbt-bg-base);
+            color: var(--wbt-text-primary);
+            font-family: var(--wbt-font-sans);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .rd-wrap {
+            width: 100%;
+            padding: 18px 20px 64px;
+        }
+        .rd-crumb {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .rd-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--wbt-accent-cyan);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: var(--wbt-bg-surface);
+            border: 1px solid var(--wbt-border);
+        }
+        .rd-back:hover {
+            border-color: var(--wbt-accent);
+        }
+        .rd-hero {
+            background: linear-gradient(135deg, #131c2a 0%, #1e293b 100%);
+            border: 1px solid var(--wbt-border);
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+        }
+        .rd-hero h1 {
+            font-size: clamp(22px, 3vw, 30px);
+            font-weight: 800;
+            margin: 6px 0 8px;
+        }
+        .rd-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(340px, 440px);
+            gap: 18px;
+            align-items: start;
+        }
+        .rd-card {
+            background: var(--wbt-bg-card);
+            border: 1px solid var(--wbt-border);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 16px;
+        }
+        .rd-card h2 {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--wbt-accent-cyan);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .map-shell {
+            position: relative;
+            width: 100%;
+            height: 440px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #0d131d;
+            border: 1px solid var(--wbt-border);
+        }
+        .map-facade {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .map-facade svg {
+            width: min(360px, 85%);
+            height: auto;
+            opacity: 0.9;
+        }
+        .map-load-btn {
+            appearance: none;
+            background: rgba(59, 130, 246, 0.25);
+            border: 1px solid var(--wbt-accent);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .map-load-btn:hover {
+            background: rgba(59, 130, 246, 0.42);
+        }
+        .basemap-bar {
+            display: none;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .basemap-bar.show {
+            display: flex;
+        }
+        .bm-btn {
+            appearance: none;
+            background: var(--wbt-bg-surface);
+            border: 1px solid var(--wbt-border);
+            color: var(--wbt-text-secondary);
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .bm-btn.active {
+            background: rgba(59, 130, 246, 0.22);
+            border-color: var(--wbt-accent);
+            color: #fff;
+        }
+        .tiles-dark .leaflet-tile-pane {
+            filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.6);
+        }
+        .ele-wrap {
+            position: relative;
+            background: #0d131d;
+            border: 1px solid var(--wbt-border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            touch-action: none;
+        }
+        .ele-wrap svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            cursor: crosshair;
+        }
+        .ele-readout {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 12.5px;
+            color: var(--wbt-text-secondary);
+            margin-bottom: 6px;
+            font-family: var(--wbt-font-mono);
+        }
+        .rd-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .rd-metric {
+            background: var(--wbt-bg-surface);
+            border: 1px solid var(--wbt-border);
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+        .rd-metric .k { font-size: 11.5px; color: var(--wbt-text-muted); }
+        .rd-metric .v { font-size: 16px; font-weight: 800; color: var(--wbt-accent-cyan); font-family: var(--wbt-font-mono); }
+        .rd-list { padding-left: 18px; font-size: 13.5px; color: var(--wbt-text-secondary); }
+        .rd-list li { margin-bottom: 6px; }
+        .rd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .r-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--wbt-border);
+            background: var(--wbt-bg-surface);
+            color: var(--wbt-text-primary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .r-link-btn:hover { border-color: var(--wbt-accent-cyan); color: var(--wbt-accent-cyan); }
+        .map-fallback-msg {
+            font-size: 12px;
+            color: #fbbf24;
+            margin-top: 6px;
+            display: none;
+        }
+        @media (max-width: 1024px) {
+            .rd-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .rd-wrap { padding: 12px 12px 48px; }
+            .map-shell { height: 340px; }
+        }
+    </style>
+</head>
+<body>
+<!-- __WBT_NAV__ -->
+<main class="rd-wrap">
+    <div class="rd-crumb">
+        <a class="rd-back" href="../index.html">← 返回路線列表</a>
+        <div id="rdMetaBadge" style="font-size:12.5px; color:var(--wbt-text-secondary);"></div>
+    </div>
+
+    <section class="rd-hero" id="rdHero"></section>
+
+    <div class="rd-grid">
+        <div>
+            <section class="rd-card">
+                <h2>
+                    <span>🗺️ 互動路線地圖（按需載入圖磚）</span>
+                    <span style="font-size:11.5px; color:var(--wbt-text-muted); font-weight:500;">點擊下方按鈕載入 NLSC / CyclOSM 底圖</span>
+                </h2>
+                <div class="basemap-bar" id="basemapBar"></div>
+                <div class="map-shell" id="mapShell">
+                    <div class="map-facade" id="mapFacade">
+                        <div id="facadeSvgHost"></div>
+                        <button class="map-load-btn" id="loadMapBtn" type="button">🗺️ 載入互動地圖</button>
+                        <div style="font-size:12px; color:var(--wbt-text-muted);">未點擊前不向外部圖磚伺服器發送請求（離線時仍可檢視下方高程圖與下載 GPX）</div>
+                    </div>
+                    <div id="leafletMap" style="width:100%; height:100%; display:none;"></div>
+                </div>
+                <div class="map-fallback-msg" id="mapFallbackMsg"></div>
+            </section>
+
+            <section class="rd-card">
+                <h2>
+                    <span>📈 互動式坡度著色高程剖面圖</span>
+                    <span style="font-size:11.5px; color:var(--wbt-text-muted); font-weight:500;">移動游標可檢視各點海拔與坡度（地圖開啟時同步定位）</span>
+                </h2>
+                <div class="ele-wrap" id="eleWrap">
+                    <div class="ele-readout" id="eleReadout">
+                        <span>游標移動至剖面圖檢視明細</span>
+                        <span id="eleRangeLabel"></span>
+                    </div>
+                    <div id="detailEleSvgHost"></div>
+                </div>
+            </section>
+        </div>
+
+        <aside id="rdSidebar"></aside>
+    </div>
+</main>
+<script>
+const ROUTE_DATA = __ROUTE_JSON__;
+const BASEMAPS = __BASEMAPS_JSON__;
+
+(function () {
+    var BIN_COLORS = {
+        down: '#60a5fa',
+        flat: '#64748b',
+        easy: '#34d399',
+        mod: '#facc15',
+        steep: '#fb923c',
+        hard: '#f87171',
+        extreme: '#c084fc'
+    };
+
+    var r = ROUTE_DATA;
+    document.getElementById('rdMetaBadge').textContent = r.region + ' · ' + (r.districts || []).join(' / ') + ' · ' + r.levelLabel;
+    document.getElementById('rdHero').innerHTML =
+        '<h1>' + r.name + '</h1>' +
+        '<p style="color:var(--wbt-text-secondary); font-size:14px;">' + (r.distanceNote || r.surface) + '</p>';
+
+    // Facade thumb SVG
+    if (r.thumb && r.thumb.d) {
+        document.getElementById('facadeSvgHost').innerHTML =
+            '<svg viewBox="' + r.thumb.viewBox + '">' +
+                '<path d="' + r.thumb.d + '" fill="none" stroke="#ff6a1a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+                '<circle cx="' + r.thumb.start[0] + '" cy="' + r.thumb.start[1] + '" r="4.5" fill="#10b981"/>' +
+                '<circle cx="' + r.thumb.end[0] + '" cy="' + r.thumb.end[1] + '" r="4.5" fill="#ef4444"/>' +
+            '</svg>';
+    }
+
+    // Sidebar
+    var gpxHref = '../' + r.gpxUrl;
+    var gmapHref = 'https://www.google.com/maps/dir/?api=1&destination=' + r.start[0] + ',' + r.start[1] + '&travelmode=bicycling';
+    var gearHref = '../../gear-calc/index.html?scenario=speed&name=' + encodeURIComponent(r.name.split('（')[0] + ' 巡航設定');
+
+    var surfHtml = (r.surfaces && r.surfaces.length)
+        ? '<div style="margin-bottom:12px;">' +
+            '<div style="height:8px;border-radius:999px;overflow:hidden;display:flex;background:var(--wbt-bg-surface);margin-bottom:6px;">' +
+                r.surfaces.map(function (s) { return '<div style="width:' + s.pct + '%;background:' + s.color + ';"></div>'; }).join('') +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--wbt-text-secondary);">' +
+                r.surfaces.map(function (s) { return '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + s.color + ';margin-right:5px;"></span>' + s.label + ' ' + s.pct + '%</span>'; }).join('') +
+            '</div>' +
+          '</div>'
+        : '';
+
+    var refsHtml = (r.references || []).map(function (ref) {
+        return '<a class="r-link-btn" href="' + ref.url + '" target="_blank" rel="noopener">🌐 ' + ref.label + ' ↗</a>';
+    }).join('');
+
+    document.getElementById('rdSidebar').innerHTML =
+        '<div class="rd-card">' +
+            '<h2>📊 路線數據摘要</h2>' +
+            '<div class="rd-metrics">' +
+                '<div class="rd-metric"><div class="k">單程里程</div><div class="v">' + r.distanceKm + ' km</div></div>' +
+                '<div class="rd-metric"><div class="k">爬升 / 下降</div><div class="v">+' + r.ascentM + ' / -' + r.descentM + 'm</div></div>' +
+                '<div class="rd-metric"><div class="k">海拔範圍</div><div class="v">' + r.minEleM + '–' + r.maxEleM + 'm</div></div>' +
+                '<div class="rd-metric"><div class="k">最大坡度</div><div class="v">' + r.maxGradePct + '%</div></div>' +
+            '</div>' +
+            surfHtml +
+            '<div style="font-size:13px;color:var(--wbt-text-secondary);">' +
+                '<div><b>起點：</b>' + r.startPoint + '</div>' +
+                '<div><b>終點：</b>' + r.endPoint + '</div>' +
+                '<div><b>鋪面：</b>' + r.surface + '</div>' +
+            '</div>' +
+            '<div class="rd-actions">' +
+                '<a class="r-link-btn" href="' + gpxHref + '" download="' + r.id + '.gpx">⬇️ 下載乾淨 GPX</a>' +
+                '<a class="r-link-btn" href="' + gmapHref + '" target="_blank" rel="noopener">📍 Google 起點導航 ↗</a>' +
+                '<a class="r-link-btn" href="' + gearHref + '">⚙️ 齒比試算 →</a>' +
+                refsHtml +
+            '</div>' +
+        '</div>' +
+        '<div class="rd-card">' +
+            '<h2>📝 特色與騎乘提醒</h2>' +
+            '<ul class="rd-list">' +
+                (r.highlights || []).map(function (h) { return '<li>' + h + '</li>'; }).join('') +
+                '<li><b>齒比建議：</b>' + r.recommendedGearHint + '</li>' +
+                (r.cautions || []).map(function (c) { return '<li>' + c + '</li>'; }).join('') +
+            '</ul>' +
+            '<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--wbt-border);font-size:12px;color:var(--wbt-text-muted);">' +
+                '資料來源：' + (r.source || '公開資料') + ' ｜ 授權：' + (r.license || 'ODbL') +
+            '</div>' +
+        '</div>';
+
+    // Interactive Elevation SVG
+    var prof = r.profile;
+    var mapInstance = null;
+    var hoverMarker = null;
+    var activeGeoPoints = null;
+
+    var W = 680, H = 190, padX = 36, padTop = 18, padBot = 24;
+    var dists = prof.distKm, eles = prof.eleM, grades = prof.gradePct;
+    var maxD = Math.max(0.1, dists[dists.length - 1]);
+    var minE = Math.min.apply(null, eles), maxE = Math.max.apply(null, eles);
+    var spanE = Math.max(60, maxE - minE + 12);
+    var baseE = minE - (spanE - (maxE - minE)) * 0.25;
+
+    document.getElementById('eleRangeLabel').textContent = '海拔 ' + Math.round(minE) + 'm ~ ' + Math.round(maxE) + 'm ｜ 全長 ' + r.distanceKm + ' km';
+
+    function sx(d) { return padX + (d / maxD) * (W - 2 * padX); }
+    function sy(e) { return H - padBot - ((e - baseE) / spanE) * (H - padTop - padBot); }
+
+    var bottomY = H - padBot;
+    var polys = [], lines = [];
+    (prof.bins || []).forEach(function (seg) {
+        var color = BIN_COLORS[seg.bin] || '#38bdf8';
+        var pts = [];
+        for (var i = seg.fromIdx; i <= seg.toIdx; i++) {
+            pts.push(sx(dists[i]).toFixed(1) + ',' + sy(eles[i]).toFixed(1));
+        }
+        var areaPts = [sx(dists[seg.fromIdx]).toFixed(1) + ',' + bottomY].concat(pts, [sx(dists[seg.toIdx]).toFixed(1) + ',' + bottomY]).join(' ');
+        polys.push('<polygon points="' + areaPts + '" fill="' + color + '" fill-opacity="0.28"/>');
+        lines.push('<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + color + '" stroke-width="2.6" stroke-linejoin="round"/>');
+    });
+
+    var eleSvgHtml = '<svg id="detailEleSvg" viewBox="0 0 ' + W + ' ' + H + '">' +
+        '<line x1="' + padX + '" y1="' + bottomY + '" x2="' + (W - padX) + '" y2="' + bottomY + '" stroke="#2b394f" stroke-width="1"/>' +
+        '<line x1="' + padX + '" y1="' + padTop + '" x2="' + padX + '" y2="' + bottomY + '" stroke="#2b394f" stroke-width="1"/>' +
+        '<text x="' + (padX - 4) + '" y="' + (padTop + 8) + '" fill="#94a3b8" font-size="10" text-anchor="end">' + Math.round(baseE + spanE) + 'm</text>' +
+        '<text x="' + (padX - 4) + '" y="' + bottomY + '" fill="#94a3b8" font-size="10" text-anchor="end">' + Math.round(baseE) + 'm</text>' +
+        '<text x="' + padX + '" y="' + (H - 6) + '" fill="#94a3b8" font-size="10">0 km</text>' +
+        '<text x="' + (W - padX) + '" y="' + (H - 6) + '" fill="#94a3b8" font-size="10" text-anchor="end">' + r.distanceKm + ' km</text>' +
+        polys.join('') + lines.join('') +
+        '<line id="eleCrosshair" x1="0" y1="' + padTop + '" x2="0" y2="' + bottomY + '" stroke="#f8fafc" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>' +
+        '<circle id="eleDot" cx="0" cy="0" r="4.5" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.5" style="display:none;"/>' +
+    '</svg>';
+    document.getElementById('detailEleSvgHost').innerHTML = eleSvgHtml;
+
+    function binarySearchDist(arr, target, accessor) {
+        var lo = 0, hi = arr.length - 1;
+        while (lo < hi) {
+            var mid = (lo + hi) >> 1;
+            if (accessor(arr[mid]) < target) lo = mid + 1;
+            else hi = mid;
+        }
+        if (lo > 0 && Math.abs(accessor(arr[lo - 1]) - target) < Math.abs(accessor(arr[lo]) - target)) return lo - 1;
+        return lo;
+    }
+
+    var svgEl = document.getElementById('detailEleSvg');
+    var crossEl = document.getElementById('eleCrosshair');
+    var dotEl = document.getElementById('eleDot');
+    var readoutEl = document.getElementById('eleReadout').children[0];
+
+    svgEl.addEventListener('pointermove', function (ev) {
+        var rect = svgEl.getBoundingClientRect();
+        var xSvg = ((ev.clientX - rect.left) / rect.width) * W;
+        var ratio = Math.max(0, Math.min(1, (xSvg - padX) / (W - 2 * padX)));
+        var targetD = ratio * maxD;
+        var idx = binarySearchDist(dists, targetD, function (v) { return v; });
+        var px = sx(dists[idx]), py = sy(eles[idx]);
+
+        crossEl.setAttribute('x1', px.toFixed(1));
+        crossEl.setAttribute('x2', px.toFixed(1));
+        crossEl.style.display = 'block';
+        dotEl.setAttribute('cx', px.toFixed(1));
+        dotEl.setAttribute('cy', py.toFixed(1));
+        dotEl.style.display = 'block';
+        readoutEl.textContent = '里程 ' + dists[idx].toFixed(2) + ' km ｜ 海拔 ' + eles[idx].toFixed(1) + ' m ｜ 坡度 ' + (grades[idx] >= 0 ? '+' : '') + grades[idx].toFixed(1) + '%';
+
+        if (mapInstance && activeGeoPoints && hoverMarker) {
+            var gIdx = binarySearchDist(activeGeoPoints, dists[idx], function (p) { return p[2]; });
+            hoverMarker.setLatLng([activeGeoPoints[gIdx][0], activeGeoPoints[gIdx][1]]);
+            hoverMarker.setStyle({ opacity: 1, fillOpacity: 1 });
+        }
+    });
+
+    svgEl.addEventListener('pointerleave', function () {
+        crossEl.style.display = 'none';
+        dotEl.style.display = 'none';
+        if (hoverMarker) hoverMarker.setStyle({ opacity: 0, fillOpacity: 0 });
+    });
+
+    // Facade: lazy-load vendored Leaflet + geo.js on user click
+    function loadScript(src) {
+        return new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = reject;
+            document.body.appendChild(s);
+        });
+    }
+
+    function loadCss(href) {
+        var link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        document.head.appendChild(link);
+    }
+
+    document.getElementById('loadMapBtn').addEventListener('click', function () {
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = '載入互動地圖中…';
+        loadCss('../../assets/vendor/leaflet/leaflet.css');
+
+        Promise.all([
+            loadScript('../../assets/vendor/leaflet/leaflet.js'),
+            loadScript('../' + r.geoUrl)
+        ]).then(function () {
+            document.getElementById('mapFacade').style.display = 'none';
+            var mapDiv = document.getElementById('leafletMap');
+            mapDiv.style.display = 'block';
+
+            var geo = window.__WBT_GEO && window.__WBT_GEO[r.id];
+            activeGeoPoints = geo.points;
+            mapInstance = L.map('leafletMap', { zoomControl: true });
+
+            var currentLayer = null;
+            var currentBmIdx = Math.max(0, BASEMAPS.findIndex(function (b) { return b.id === (r.basemapDefault || 'nlsc_emap5'); }));
+            var bar = document.getElementById('basemapBar');
+            bar.classList.add('show');
+
+            function switchBasemap(idx) {
+                currentBmIdx = idx;
+                var bm = BASEMAPS[idx];
+                if (currentLayer) mapInstance.removeLayer(currentLayer);
+                var errCount = 0;
+                currentLayer = L.tileLayer(bm.url, {
+                    maxZoom: bm.maxZoom || 19,
+                    maxNativeZoom: bm.maxNativeZoom || 18,
+                    attribution: bm.attribution
+                });
+                currentLayer.on('tileerror', function () {
+                    errCount++;
+                    if (errCount >= 4 && BASEMAPS.length > 1) {
+                        var nextIdx = (idx + 1) % BASEMAPS.length;
+                        var msg = document.getElementById('mapFallbackMsg');
+                        msg.textContent = '⚠ 圖層「' + bm.label + '」目前無法載入，已自動切換為「' + BASEMAPS[nextIdx].label + '」。';
+                        msg.style.display = 'block';
+                        switchBasemap(nextIdx);
+                    }
+                });
+                currentLayer.addTo(mapInstance);
+                mapDiv.classList.toggle('tiles-dark', !!bm.darkFilter);
+                bar.querySelectorAll('.bm-btn').forEach(function (b, bi) {
+                    b.classList.toggle('active', bi === idx);
+                });
+            }
+
+            bar.innerHTML = BASEMAPS.map(function (b, bi) {
+                return '<button class="bm-btn" data-bm="' + bi + '" type="button">' + b.label + '</button>';
+            }).join('');
+            bar.addEventListener('click', function (e) {
+                var b = e.target.closest('.bm-btn');
+                if (b) switchBasemap(parseInt(b.getAttribute('data-bm'), 10));
+            });
+            switchBasemap(currentBmIdx);
+
+            var latlngs = activeGeoPoints.map(function (p) { return [p[0], p[1]]; });
+            // Casing + bright orange core for high contrast on both light and dark tiles
+            L.polyline(latlngs, { color: '#0b0f17', weight: 7, opacity: 0.85 }).addTo(mapInstance);
+            L.polyline(latlngs, { color: '#ff6a1a', weight: 4, opacity: 0.98 }).addTo(mapInstance);
+
+            L.circleMarker(geo.start, { radius: 7, color: '#0b0f17', weight: 2, fillColor: '#10b981', fillOpacity: 1 }).bindTooltip('起點').addTo(mapInstance);
+            L.circleMarker(geo.end, { radius: 7, color: '#0b0f17', weight: 2, fillColor: '#ef4444', fillOpacity: 1 }).bindTooltip('終點').addTo(mapInstance);
+
+            hoverMarker = L.circleMarker(geo.start, { radius: 6, color: '#fff', weight: 2, fillColor: '#38bdf8', fillOpacity: 0, opacity: 0 }).addTo(mapInstance);
+            mapInstance.fitBounds([[geo.bbox[1], geo.bbox[0]], [geo.bbox[3], geo.bbox[2]]], { padding: [24, 24] });
+        }).catch(function () {
+            btn.disabled = false;
+            btn.textContent = '載入失敗（離線或路徑異常），點此重試';
+        });
+    });
+})();
+</script>
+</body>
+</html>

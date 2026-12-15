@@ -6,35 +6,29 @@
     "districts": ["龜山區", "桃園區", "蘆竹區"],
     "level": "L1",
     "levelLabel": "Level 1 · 平路專道巡航",
-    "distanceKm": 14.8,
-    "distanceNote": "核心綠廊約 14.8 km（含前後延伸銜接段約 16–19 km）",
-    "elevationM": 50,
-    "avgGradePct": 0.5,
-    "maxGradePct": 2.0,
+    "distanceKm": 16.28,
+    "distanceNote": "由龜山端（海拔 107m）往海湖林口電廠端（13m）為緩下坡巡航；返程往龜山累計爬升約 +96m。",
     "surface": "自行車標線專用道／人車共道（柏油與綠廊鋪面平整）",
-    "startPoint": "桃園市龜山區萬壽路二段（近台鐵桃園站／虎頭山腳）",
-    "endPoint": "桃園市蘆竹區海湖北路（近海湖地區／台61線方向）",
+    "surfaces": [
+      { "type": "bikeway", "label": "自行車專用道／綠廊", "pct": 75, "color": "#38bdf8" },
+      { "type": "shared", "label": "標線型／人車共道", "pct": 25, "color": "#a855f7" }
+    ],
+    "startPoint": "桃園市龜山區（鄰近虎頭山腳／桃林鐵馬道起點段）",
+    "endPoint": "桃園市蘆竹區海湖段（近台61線／林口發電廠方向）",
     "bikeSuitability": ["折疊車", "公路車", "城市通勤車", "親子休閒"],
-    "recommendedGearHint": "全線平緩適合平路巡航齒比（中高速 13–17T 區間即可暢騎，無須極輕爬坡齒比）",
+    "recommendedGearHint": "去程緩下坡為主適合中高速巡航齒比（13–17T）；若往返騎乘，返程需應付約 96m 緩坡爬升（2–2.5% 緩升）",
     "highlights": [
       "前身為運送燃煤至林口發電廠的「台鐵林口支線（桃林鐵路）」，停駛後改建為帶狀自行車綠廊",
-      "串聯龜山、桃園與蘆竹三區，沿途平緩、保留部分鐵道意象與舊站址（如桃園高中站等）",
+      "串聯龜山、桃園與蘆竹三區，沿途保留部分鐵道意象與舊站址（如桃園高中站等）",
       "路段包含著名的蓄光石「星光步道」，入夜後呈現微光景觀"
     ],
     "cautions": [
       "多數區段採人行道標線分流或人車共道，穿越市區橫交路口請減速並禮讓行人",
       "夜間騎乘務必開啟前後車燈以提升路口辨識度"
     ],
-    "mapLinks": [
-      {
-        "label": "起點周邊：龜山區萬壽路二段",
-        "url": "https://maps.google.com/?q=桃園市龜山區萬壽路二段"
-      },
-      {
-        "label": "終點周邊：蘆竹區海湖北路",
-        "url": "https://maps.google.com/?q=桃園市蘆竹區海湖北路"
-      }
-    ],
+    "source": "Komoot（自行規劃，底層路網 OpenStreetMap）",
+    "license": "ODbL（© OpenStreetMap contributors）",
+    "basemapDefault": "nlsc_emap5",
     "references": [
       {
         "label": "桃園觀光導覽網 — 桃林鐵馬道",

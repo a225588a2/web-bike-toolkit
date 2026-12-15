@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>公共單車路線指南 ｜ web-bike-toolkit</title>
     <style>
 /* __WBT_THEME_CSS__ */
@@ -38,7 +39,7 @@
         .routes-hero p {
             color: var(--wbt-text-secondary);
             font-size: 13.5px;
-            max-width: 72ch;
+            max-width: 74ch;
         }
         .routes-stats {
             display: flex;
@@ -115,14 +116,14 @@
         }
         .routes-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+            gap: 18px;
             align-items: stretch;
         }
         .r-card {
             background: var(--wbt-bg-card);
             border: 1px solid var(--wbt-border);
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 20px;
             display: flex;
             flex-direction: column;
@@ -153,6 +154,57 @@
             font-size: 18px;
             font-weight: 800;
             color: #fff;
+        }
+        .r-visuals {
+            display: grid;
+            grid-template-columns: 0.9fr 1.35fr;
+            gap: 10px;
+        }
+        .r-viz-box {
+            background: #0d131d;
+            border: 1px solid var(--wbt-border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .r-viz-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--wbt-text-muted);
+        }
+        .r-viz-box svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .r-surface-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .r-surface-bar {
+            height: 8px;
+            border-radius: 999px;
+            overflow: hidden;
+            display: flex;
+            background: var(--wbt-bg-surface);
+        }
+        .r-surface-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--wbt-text-secondary);
+        }
+        .r-surface-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 5px;
         }
         .r-metrics {
             display: grid;
@@ -237,6 +289,11 @@
             font-size: 12.5px;
             font-weight: 600;
         }
+        .r-link-btn.primary {
+            background: rgba(59, 130, 246, 0.22);
+            border-color: rgba(59, 130, 246, 0.6);
+            color: #fff;
+        }
         .r-link-btn:hover {
             border-color: var(--wbt-accent-cyan);
             color: var(--wbt-accent-cyan);
@@ -253,6 +310,7 @@
         @media (max-width: 768px) {
             .routes-wrap { padding: 12px 12px 48px; }
             .routes-grid { grid-template-columns: 1fr; }
+            .r-visuals { grid-template-columns: 1fr; }
             .r-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .r-search { width: 100%; flex: 1 1 100%; }
         }
@@ -263,8 +321,8 @@
 <main class="routes-wrap">
     <section class="routes-hero">
         <div>
-            <h1>🗺️ 公共單車路線指南（結構化路線庫）</h1>
-            <p>彙整適合平路巡航、爬坡測試與休閒騎乘的公開單車路線（僅含公開起訖點、里程、爬升、鋪面與注意事項，不含任何私人位置資訊）。</p>
+            <h1>🗺️ 公共單車路線指南（GPX 幾何與高程卡片）</h1>
+            <p>收錄不含任何私人位置資訊的公開單車路線。每張卡片皆由公開 GPX 預先算好路線輪廓、坡度著色高程剖面與去個資乾淨軌跡檔，可離線瀏覽並按需開啟互動地圖。</p>
         </div>
         <div class="routes-stats">
             <div class="r-stat">
@@ -295,13 +353,23 @@
     <section class="routes-grid" id="routesGrid"></section>
 
     <section class="r-schema-note">
-        <b>📌 路線資料擴充方式：</b>本頁資料由 <code>apps/routes/data/routes_data.json</code> 驅動，每條路線採用公開起訖地標與客觀坡度／里程欄位管理；新增公開路線後執行 <code>python3 scripts/build_all.py</code> 即可自動渲染卡片與篩選索引。
+        <b>📌 路線維護管線：</b>將公開 <code>.gpx</code> 置於 <code>apps/routes/gpx/&lt;ID&gt;.gpx</code> 並於 <code>apps/routes/data/routes_data.json</code> 填寫路線描述與授權標註後，依序執行 <code>python3 scripts/gpx_ingest.py</code> 與 <code>python3 scripts/build_all.py</code>，即可自動產出卡片 SVG 縮圖、高程剖面、乾淨下載軌跡與互動地圖詳情頁。
     </section>
 </main>
 <script>
 const ROUTES_DATA = __ROUTES_DATA__;
 
 (function () {
+    var BIN_COLORS = {
+        down: '#60a5fa',
+        flat: '#64748b',
+        easy: '#34d399',
+        mod: '#facc15',
+        steep: '#fb923c',
+        hard: '#f87171',
+        extreme: '#c084fc'
+    };
+
     var activeLevel = 'all';
     var regionEl = document.getElementById('regionSelect');
     var searchEl = document.getElementById('routeSearch');
@@ -320,6 +388,66 @@ const ROUTES_DATA = __ROUTES_DATA__;
 
     document.getElementById('statCount').textContent = String(ROUTES_DATA.length);
     document.getElementById('statRegions').textContent = String(regions.length);
+
+    function renderThumbSvg(thumb) {
+        if (!thumb || !thumb.d) return '<div style="color:var(--wbt-text-muted);font-size:12px;">無軌跡縮圖</div>';
+        return '<svg viewBox="' + thumb.viewBox + '" role="img" aria-label="路線幾何輪廓">' +
+            '<path d="' + thumb.d + '" fill="none" stroke="#0b0f17" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+            '<path d="' + thumb.d + '" fill="none" stroke="#ff6a1a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+            '<circle cx="' + thumb.start[0] + '" cy="' + thumb.start[1] + '" r="4.2" fill="#10b981" stroke="#0b0f17" stroke-width="1.5"/>' +
+            '<circle cx="' + thumb.end[0] + '" cy="' + thumb.end[1] + '" r="4.2" fill="#ef4444" stroke="#0b0f17" stroke-width="1.5"/>' +
+        '</svg>';
+    }
+
+    function renderProfileSvg(profile) {
+        if (!profile || !profile.distKm || profile.distKm.length < 2) return '';
+        var W = 340, H = 110, padX = 8, padTop = 14, padBot = 16;
+        var dists = profile.distKm, eles = profile.eleM;
+        var maxD = Math.max(0.1, dists[dists.length - 1]);
+        var minE = Math.min.apply(null, eles);
+        var maxE = Math.max.apply(null, eles);
+        // Prevent flat routes from stretching tiny +/-3m ripples into fake mountains
+        var spanE = Math.max(60, maxE - minE + 10);
+        var baseE = minE - (spanE - (maxE - minE)) * 0.25;
+
+        function sx(d) { return (padX + (d / maxD) * (W - 2 * padX)).toFixed(1); }
+        function sy(e) { return (H - padBot - ((e - baseE) / spanE) * (H - padTop - padBot)).toFixed(1); }
+
+        var bottomY = (H - padBot).toFixed(1);
+        var polys = [];
+        var lines = [];
+        (profile.bins || []).forEach(function (seg) {
+            var color = BIN_COLORS[seg.bin] || '#38bdf8';
+            var pts = [];
+            for (var i = seg.fromIdx; i <= seg.toIdx; i++) {
+                pts.push(sx(dists[i]) + ',' + sy(eles[i]));
+            }
+            var areaPts = [sx(dists[seg.fromIdx]) + ',' + bottomY].concat(pts, [sx(dists[seg.toIdx]) + ',' + bottomY]).join(' ');
+            polys.push('<polygon points="' + areaPts + '" fill="' + color + '" fill-opacity="0.28"/>');
+            lines.push('<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linejoin="round"/>');
+        });
+
+        return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="坡度著色高程剖面圖">' +
+            '<line x1="' + padX + '" y1="' + bottomY + '" x2="' + (W - padX) + '" y2="' + bottomY + '" stroke="#2b394f" stroke-width="1"/>' +
+            polys.join('') + lines.join('') +
+            '<text x="' + padX + '" y="11" fill="#94a3b8" font-size="9.5">' + Math.round(eles[0]) + 'm → ' + Math.round(eles[eles.length - 1]) + 'm</text>' +
+            '<text x="' + (W - padX) + '" y="11" fill="#38bdf8" font-size="9.5" text-anchor="end">最高 ' + Math.round(maxE) + 'm</text>' +
+        '</svg>';
+    }
+
+    function renderSurfaces(surfaces) {
+        if (!surfaces || !surfaces.length) return '';
+        var bar = surfaces.map(function (s) {
+            return '<div style="width:' + s.pct + '%;background:' + s.color + ';" title="' + s.label + ' ' + s.pct + '%"></div>';
+        }).join('');
+        var legend = surfaces.map(function (s) {
+            return '<span><i class="r-surface-dot" style="background:' + s.color + ';"></i>' + s.label + ' ' + s.pct + '%</span>';
+        }).join('');
+        return '<div class="r-surface-wrap">' +
+            '<div class="r-surface-bar">' + bar + '</div>' +
+            '<div class="r-surface-legend">' + legend + '</div>' +
+        '</div>';
+    }
 
     function renderRoutes() {
         var reg = regionEl.value;
@@ -340,13 +468,12 @@ const ROUTES_DATA = __ROUTES_DATA__;
         }
 
         gridEl.innerHTML = filtered.map(function (r) {
-            var mapBtns = (r.mapLinks || []).map(function (m) {
-                return '<a class="r-link-btn" href="' + m.url + '" target="_blank" rel="noopener">📍 ' + m.label + ' ↗</a>';
-            }).join('');
-            var refBtns = (r.references || []).map(function (ref) {
-                return '<a class="r-link-btn" href="' + ref.url + '" target="_blank" rel="noopener">🌐 ' + ref.label + ' ↗</a>';
-            }).join('');
+            var detailHref = './' + r.id + '/index.html';
             var gearHref = '../gear-calc/index.html?scenario=speed&name=' + encodeURIComponent(r.name.split('（')[0] + ' 巡航設定');
+            var gpxHref = r.gpxUrl ? ('./' + r.gpxUrl) : '';
+            var gmapHref = (r.start && r.start.length === 2)
+                ? ('https://www.google.com/maps/dir/?api=1&destination=' + r.start[0] + ',' + r.start[1] + '&travelmode=bicycling')
+                : '';
 
             return '<article class="r-card">' +
                 '<div class="r-card-top">' +
@@ -354,22 +481,31 @@ const ROUTES_DATA = __ROUTES_DATA__;
                     '<span class="r-region">' + r.region + ' · ' + (r.districts || []).join(' / ') + '</span>' +
                 '</div>' +
                 '<h2>' + r.name + '</h2>' +
+                '<div class="r-visuals">' +
+                    '<div class="r-viz-box"><div class="r-viz-label"><span>路線輪廓</span><span>🟢起 → 🔴終</span></div>' + renderThumbSvg(r.thumb) + '</div>' +
+                    '<div class="r-viz-box"><div class="r-viz-label"><span>海拔坡度剖面</span><span>綠緩 / 黃中 / 橘陡</span></div>' + renderProfileSvg(r.profile) + '</div>' +
+                '</div>' +
+                renderSurfaces(r.surfaces) +
                 '<div class="r-metrics">' +
-                    '<div class="r-metric"><div class="k">單程距離</div><div class="v">' + r.distanceKm + ' km</div></div>' +
-                    '<div class="r-metric"><div class="k">總爬升</div><div class="v">+' + r.elevationM + ' m</div></div>' +
-                    '<div class="r-metric"><div class="k">平均坡度</div><div class="v">' + r.avgGradePct + '%</div></div>' +
+                    '<div class="r-metric"><div class="k">單程里程</div><div class="v">' + r.distanceKm + ' km</div></div>' +
+                    '<div class="r-metric"><div class="k">爬升 / 下降</div><div class="v">+' + r.ascentM + ' / -' + r.descentM + 'm</div></div>' +
+                    '<div class="r-metric"><div class="k">海拔範圍</div><div class="v">' + r.minEleM + '–' + r.maxEleM + 'm</div></div>' +
                     '<div class="r-metric"><div class="k">最大坡度</div><div class="v">' + r.maxGradePct + '%</div></div>' +
                 '</div>' +
                 '<div class="r-endpoints">' +
                     '<div><b>起點：</b>' + r.startPoint + '</div>' +
                     '<div><b>終點：</b>' + r.endPoint + '</div>' +
-                    '<div><b>鋪面：</b>' + r.surface + '</div>' +
-                    (r.distanceNote ? '<div><b>備註：</b>' + r.distanceNote + '</div>' : '') +
+                    (r.distanceNote ? '<div><b>高程備註：</b>' + r.distanceNote + '</div>' : '') +
                 '</div>' +
                 '<div><div class="r-section-h">路線特色</div><ul class="r-list">' + (r.highlights || []).map(function (h) { return '<li>' + h + '</li>'; }).join('') + '</ul></div>' +
-                '<div><div class="r-section-h">騎乘建議與齒比參考</div><ul class="r-list"><li>' + r.recommendedGearHint + '</li>' + (r.cautions || []).map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul></div>' +
+                '<div><div class="r-section-h">騎乘建議與授權來源</div><ul class="r-list"><li>' + r.recommendedGearHint + '</li>' + (r.cautions || []).map(function (c) { return '<li>' + c + '</li>'; }).join('') + (r.source ? '<li>來源：' + r.source + (r.license ? '（' + r.license + '）' : '') + '</li>' : '') + '</ul></div>' +
                 '<div class="r-tags">' + (r.bikeSuitability || []).map(function (b) { return '<span class="r-tag">🚲 ' + b + '</span>'; }).join('') + '</div>' +
-                '<div class="r-actions">' + mapBtns + refBtns + '<a class="r-link-btn" href="' + gearHref + '">⚙️ 齒比試算 →</a></div>' +
+                '<div class="r-actions">' +
+                    '<a class="r-link-btn primary" href="' + detailHref + '">🗺️ 互動地圖與高程詳情 →</a>' +
+                    (gpxHref ? '<a class="r-link-btn" href="' + gpxHref + '" download="' + r.id + '.gpx">⬇️ 下載 GPX</a>' : '') +
+                    (gmapHref ? '<a class="r-link-btn" href="' + gmapHref + '" target="_blank" rel="noopener">📍 Google 起點導航 ↗</a>' : '') +
+                    '<a class="r-link-btn" href="' + gearHref + '">⚙️ 齒比試算 →</a>' +
+                '</div>' +
             '</article>';
         }).join('');
     }

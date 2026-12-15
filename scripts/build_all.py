@@ -120,9 +120,56 @@ def build_maintenance(theme_css, nav_tpl):
 
 def build_routes(theme_css, nav_tpl):
     import json
+    import shutil
+
     routes_raw = read_text("apps/routes/data/routes_data.json")
     routes_data = json.loads(routes_raw)
-    routes_json_str = json.dumps(routes_data, ensure_ascii=False)
+    basemaps_raw = read_text("apps/routes/data/basemaps.json")
+    basemaps_data = json.loads(basemaps_raw)
+    basemaps_json_str = json.dumps(basemaps_data, ensure_ascii=False)
+
+    gen_src_dir = os.path.join(REPO_ROOT, "apps", "routes", "generated")
+    gen_dst_dir = os.path.join(REPO_ROOT, "routes", "generated")
+    os.makedirs(gen_dst_dir, exist_ok=True)
+
+    merged_routes = []
+    detail_tpl = read_text("apps/routes/detail.html")
+
+    for r in routes_data:
+        rid = r["id"]
+        stats_path = os.path.join(gen_src_dir, f"{rid}.stats.json")
+        if os.path.exists(stats_path):
+            with open(stats_path, "r", encoding="utf-8") as sf:
+                stats = json.load(sf)
+            manual_km = r.get("distanceKm")
+            if manual_km and stats.get("distanceKm"):
+                if abs(manual_km - stats["distanceKm"]) / max(0.1, stats["distanceKm"]) > 0.10:
+                    raise ValueError(
+                        f"Route {rid} distanceKm mismatch >10%: meta={manual_km}, gpx={stats['distanceKm']}"
+                    )
+            r_merged = dict(r)
+            r_merged.update(stats)
+        else:
+            r_merged = dict(r)
+
+        merged_routes.append(r_merged)
+
+        # Copy generated geo.js & light.gpx to published routes/generated/
+        for ext in (".geo.js", ".light.gpx"):
+            src_asset = os.path.join(gen_src_dir, f"{rid}{ext}")
+            dst_asset = os.path.join(gen_dst_dir, f"{rid}{ext}")
+            if os.path.exists(src_asset):
+                shutil.copy2(src_asset, dst_asset)
+
+        # Build dedicated route detail page routes/<id>/index.html
+        r_json_str = json.dumps(r_merged, ensure_ascii=False)
+        d_html = detail_tpl.replace("__ROUTE_NAME__", r_merged["name"])
+        d_html = d_html.replace("__ROUTE_JSON__", r_json_str)
+        d_html = d_html.replace("__BASEMAPS_JSON__", basemaps_json_str)
+        d_html = render_shell(d_html, "../..", "__NAV_ROUTES__", theme_css, nav_tpl)
+        write_text(f"routes/{rid}/index.html", d_html)
+
+    routes_json_str = json.dumps(merged_routes, ensure_ascii=False)
     html = read_text("apps/routes/index.html")
     html = html.replace("__ROUTES_DATA__", routes_json_str)
     html = render_shell(html, "..", "__NAV_ROUTES__", theme_css, nav_tpl)

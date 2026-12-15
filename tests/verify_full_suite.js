@@ -684,14 +684,17 @@ const toolkitPages = [
     path.join('fitting', 'principles.html'),
     path.join('fitting', 'geometry.html'),
     path.join('maintenance', 'index.html'),
-    path.join('routes', 'index.html')
+    path.join('routes', 'index.html'),
+    path.join('routes', 'R01', 'index.html')
 ];
 toolkitPages.forEach(p => {
     assert(fs.existsSync(p), `Missing built toolkit page: ${p}`);
 });
 assert(fs.existsSync(path.join('assets', 'vendor', 'chart.umd.min.js')), 'Missing local Chart.js bundle');
+assert(fs.existsSync(path.join('assets', 'vendor', 'leaflet', 'leaflet.js')), 'Missing local Leaflet JS');
+assert(fs.existsSync(path.join('assets', 'vendor', 'leaflet', 'leaflet.css')), 'Missing local Leaflet CSS');
 assert(fs.existsSync(path.join('shared', 'bike_specs.js')), 'Missing shared/bike_specs.js');
-console.log('[PASS] Test 31: All 8 built HTML pages and local vendor/shared assets verified');
+console.log('[PASS] Test 31: All 9 built HTML pages and local vendor/shared assets verified');
 
 // Test 32: Zero unresolved placeholders, zero Claude artifact dead links, zero external JS/CSS CDNs
 const forbiddenPatterns = [
@@ -702,9 +705,13 @@ const forbiddenPatterns = [
     /__SERIES_DATA__/,
     /__SHOPS_DATA__/,
     /__ROUTES_DATA__/,
+    /__ROUTE_NAME__/,
+    /__ROUTE_JSON__/,
+    /__BASEMAPS_JSON__/,
     /claude\.ai\/artifact/i,
     /cdn\.jsdelivr\.net/i,
-    /fonts\.googleapis\.com/i
+    /fonts\.googleapis\.com/i,
+    /unpkg\.com/i
 ];
 toolkitPages.forEach(p => {
     const content = fs.readFileSync(p, 'utf8');
@@ -805,12 +812,35 @@ new vm.Script(maintScript[1], { filename: 'maintenance/inline.js' });
 
 const routesHtml = fs.readFileSync(path.join('routes', 'index.html'), 'utf8');
 assert(routesHtml.includes('桃林鐵馬道'), 'routes must include Taolin Bikeway');
+assert(routesHtml.includes('renderThumbSvg') && routesHtml.includes('renderProfileSvg'), 'routes must include SVG thumb and grade profile renderers');
+assert(routesHtml.includes('strict-origin-when-cross-origin'), 'routes must enforce strict-origin-when-cross-origin for OSM/CyclOSM tiles');
 assert(!/61號|家門口/.test(routesHtml), 'routes must NOT contain any private home address info');
 const routesScript = routesHtml.match(/<script>([\s\S]*?)<\/script>/i);
 assert(routesScript, 'routes missing inline script');
 new vm.Script(routesScript[1], { filename: 'routes/inline.js' });
-console.log('[PASS] Test 37: maintenance SOPs, torque safety, and public routes privacy & JS syntax verified');
+
+// Test 38: Validate route detail page, geo.js payload, light.gpx privacy, and size budgets
+const r01DetailHtml = fs.readFileSync(path.join('routes', 'R01', 'index.html'), 'utf8');
+assert(r01DetailHtml.includes('strict-origin-when-cross-origin'), 'route detail must enforce referrer policy');
+assert(r01DetailHtml.includes('assets/vendor/leaflet/leaflet.js'), 'route detail must lazy-load vendored Leaflet');
+assert(r01DetailHtml.includes('wmts.nlsc.gov.tw/wmts/EMAP5'), 'route detail must include NLSC EMAP5 basemap');
+const r01Script = r01DetailHtml.match(/<script>([\s\S]*?)<\/script>/i);
+assert(r01Script, 'route detail missing inline script');
+new vm.Script(r01Script[1], { filename: 'routes/R01/inline.js' });
+
+const r01GeoPath = path.join('routes', 'generated', 'R01.geo.js');
+const r01GeoCode = fs.readFileSync(r01GeoPath, 'utf8');
+assert(fs.statSync(r01GeoPath).size < 150 * 1024, 'R01.geo.js must be < 150KB');
+const geoCtx = vm.createContext({ window: {} });
+vm.runInContext(r01GeoCode, geoCtx);
+assert(geoCtx.window.__WBT_GEO && geoCtx.window.__WBT_GEO.R01 && geoCtx.window.__WBT_GEO.R01.points.length >= 20, 'R01.geo.js must define window.__WBT_GEO.R01.points');
+
+const r01LightGpx = fs.readFileSync(path.join('routes', 'generated', 'R01.light.gpx'), 'utf8');
+assert(!/<time>/i.test(r01LightGpx), 'R01.light.gpx must strip all <time> timestamps');
+assert(!/61號|家門口/.test(r01LightGpx), 'R01.light.gpx must not contain private address strings');
+assert(r01LightGpx.includes('ODbL') && r01LightGpx.includes('<trkpt'), 'R01.light.gpx must include trackpoints and license attribution');
+console.log('[PASS] Test 37 & 38: maintenance SOPs, routes SVG cards, Leaflet facade, geo.js VM load, and GPX privacy verified');
 
 console.log('================================================================');
-console.log('=== ALL 37 DEEP VERIFICATION TESTS PASSED WITH 100% SUCCESS! ===');
+console.log('=== ALL 38 DEEP VERIFICATION TESTS PASSED WITH 100% SUCCESS! ===');
 console.log('================================================================');
