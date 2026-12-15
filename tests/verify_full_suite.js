@@ -796,6 +796,9 @@ console.log('[PASS] Test 36: gear-calc runtime internal hub expansion & query pa
 const maintHtml = fs.readFileSync(path.join('maintenance', 'index.html'), 'utf8');
 assert(maintHtml.includes('SRAM DUB') && maintHtml.includes('Shimano Hollowtech II'), 'maintenance must include system-specific crank torque warnings');
 assert(maintHtml.includes('wbt_maint_chk'), 'maintenance must persist SOP checklist');
+assert(maintHtml.includes('data-cat="compat"'), 'maintenance must include parts compatibility tab');
+assert(maintHtml.includes('Sensah Ignite') && maintHtml.includes('Sensah Empire 為 11/12 速'), 'maintenance must distinguish Sensah Ignite (2x9) from Empire (11/12s)');
+assert(maintHtml.includes('碳纖維止滑劑'), 'maintenance must distinguish carbon assembly paste from grease');
 const maintScript = maintHtml.match(/<script>([\s\S]*?)<\/script>/i);
 assert(maintScript, 'maintenance missing inline script');
 new vm.Script(maintScript[1], { filename: 'maintenance/inline.js' });

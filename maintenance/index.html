@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>硬體維護 SOP 與規格速查 ｜ web-bike-toolkit</title>
+    <title>硬體維護 SOP 與零件相容指南 ｜ web-bike-toolkit</title>
     <style>
 /* web-bike-toolkit Shared Design System & Fluid Top Navigation Shell */
 :root {
@@ -468,8 +468,8 @@
 <main class="maint-wrap">
     <section class="maint-header">
         <div>
-            <h1>🔧 硬體維護 SOP 與規格速查</h1>
-            <p>彙整傳動調校、滾珠花鼓保養、棘輪座拆卸、輻條校輪與零件扭力基準，所有數值與方向皆經實務驗證並標明適用系統邊界。</p>
+            <h1>🔧 硬體維護 SOP 與零件相容指南</h1>
+            <p>彙整傳動調校、輪組花鼓保養、零件選購相容性防呆（拉線比／STI／BB／直裝盤）、化學品規範與扭力基準，所有規格皆經交叉查證並標明適用邊界。</p>
         </div>
         <button class="cat-btn" id="resetChecklistBtn" type="button">↺ 重置本頁檢核勾選</button>
     </section>
@@ -479,9 +479,10 @@
             <button class="cat-btn active" data-cat="all" type="button">全部項目</button>
             <button class="cat-btn" data-cat="drivetrain" type="button">⚙️ 傳動與變速調校</button>
             <button class="cat-btn" data-cat="wheelset" type="button">🚲 輪組與花鼓保養</button>
+            <button class="cat-btn" data-cat="compat" type="button">🛒 零件相容與防呆</button>
             <button class="cat-btn" data-cat="torque" type="button">🔩 扭力與安全規範</button>
         </div>
-        <input type="text" id="maintSearch" class="search-box" placeholder="搜尋關鍵字：H螺絲、11mm、DUB、死目、預壓…">
+        <input type="text" id="maintSearch" class="search-box" placeholder="搜尋關鍵字：H螺絲、11mm、DUB、拉線比、Ignite、碳纖…">
     </section>
 
     <section class="maint-grid" id="maintGrid">
@@ -592,6 +593,70 @@
                 </li>
                 <li><b>微調節奏</b>：輪框偏左時，放鬆左側輻條、鎖緊右側輻條，每次以 <b>1/4 圈</b>微調並適時按壓輪圈釋放應力。</li>
             </ul>
+        </article>
+
+        <article class="m-card" data-cat="compat">
+            <div class="m-card-head">
+                <h2>煞車拉線比與 2x9 速 STI 相容防呆</h2>
+                <span class="m-badge">變速與煞車相容</span>
+            </div>
+            <h3>煞車把手拉線比（Pull Ratio）</h3>
+            <ul>
+                <li><b>Long Pull（長拉）vs Short Pull（短拉）</b>：平把 V 夾把屬長拉；公路雙軸 C 夾與傳統公路機械碟屬短拉。<b>長拉把誤配 C 夾</b>會導致手感偏軟、行程不足。</li>
+                <li><b>Shimano 11 速 STI（5800 / R7000 / R8000）機械碟搭配</b>：屬 <b>New Super SLR / SLR-EV</b> 拉線比，搭配原廠 <b>BR-R317 / BR-R517</b> 機械碟匹配度最佳；若配偏向傳統公路短拉的 <b>TRP Spyre</b>，來令片須調得非常貼近碟盤才不易手感偏軟。</li>
+            </ul>
+            <h3>2x9 速 STI 煞變把選購對照與避坑</h3>
+            <ul>
+                <li><b>Shimano Sora ST-R3000</b>：走線收斂且可調握距，後變相容傳統 Shimano 6–9 速公路／登山後變；<b>注意前變為新一代長臂拉線比</b>，須配 FD-R3000 前變。</li>
+                <li><b>microSHIFT R9（SB-R492）</b>：獨立變速撥桿、Short Pull，直接相容 Shimano 6–9 速後變。</li>
+                <li><b>副廠 2x9 路線</b>：<b>Sensah Ignite</b>（2x9）、LTWOO R5（2x9）、microNEW 2x9。<span style="color:#fca5a5;">（注意：<b>Sensah Empire 為 11/12 速</b>，不相容 9 速！）</span></li>
+                <li><b>買前四查</b>：左把必為 2 速雙盤（勿買 3 速 ST-R3030）、右把必為 9 速（勿買 8 速 Claris ST-R2000）、必為 Short Pull、改彎把建議連同內外線材整套更換。</li>
+            </ul>
+        </article>
+
+        <article class="m-card" data-cat="compat">
+            <div class="m-card-head">
+                <h2>曲柄軸心、BB 與直裝牙盤 Offset 相容</h2>
+                <span class="m-badge">傳動介面</span>
+            </div>
+            <h3>曲柄軸心與五通 BB（不可跨徑混用）</h3>
+            <ul>
+                <li>不同品牌與世代軸心直徑各異：傳統方孔、<b>FSA 19mm 特規軸心</b>、<b>Shimano 24mm（HT II）</b>、<b>SRAM DUB 28.99mm</b>、<b>BB30 / 30mm</b>，升級曲柄時須確認舊 BB 內徑是否相容並連同更換。</li>
+            </ul>
+            <h3>SRAM 3-bolt vs 8-bolt 直裝與 Offset 鏈線</h3>
+            <ul>
+                <li><b>標準定位</b>：<b>SRAM 3-bolt</b> 原生屬於 MTB 介面（0mm 約對應 55mm 寬鏈線、3mm Boost ~52mm、6mm 非 Boost ~49mm）；現代 SRAM 公路／瓜車直裝已改採 <b>8-bolt</b>（公路標準鏈線約 45mm）。</li>
+                <li><b>第三方曲柄選購原則</b>：在第三方短軸心 3-bolt 曲柄上改裝公路車時，應以實際達成<b>目標鏈線（約 43.5–45mm）</b>來挑選 0mm / 1mm 或對應 Offset，勿不看軸心長度盲套 0mm 導致嚴重斜鏈。</li>
+                <li><b>鎖固規範</b>：T25 螺絲塗藍色中強度螺絲膠，扭力 <b>8–9 Nm</b>。</li>
+            </ul>
+        </article>
+
+        <article class="m-card" data-cat="compat">
+            <div class="m-card-head">
+                <h2>機械碟碳架挑架與一般零件採購防呆</h2>
+                <span class="m-badge">車架與配件</span>
+            </div>
+            <ul>
+                <li><b>機械碟煞碳纖車架 4 要點</b>：① 全內走線多針對油壓油管設計，機械線材易受大角度彎折產生阻滯（追求極致手感優先選走線平順或外走線友善車架）；② 確認 <b>Flat Mount</b> 或 Post Mount 卡鉗座；③ 主流貫通軸 <b>12×100 / 12×142mm</b>；④ 確認原廠附齊機械止線座／導管。</li>
+                <li><b>單盤短螺絲與 3D 列印孔蓋</b>：130/110 BCD 拆掉多盤護蓋改單盤時，原裝長螺絲會過長鎖不緊，須改用<b>封閉式平頭單盤短螺絲</b>；若 3D 列印飾蓋須選 <b>PETG / ABS / ASA</b>（禁用 PLA 防日曬軟化變形）。</li>
+                <li><b>後變勾爪（Derailleur Hanger）</b>：各車架廠無統一公規，買備品前必拆下實物比對螺絲孔位與外型；未斷裂僅微歪時可用校正規拉回。</li>
+                <li><b>安全帽視野與召回核對</b>：前傾騎姿建議選無帽簷或可拆帽簷款式以利抬頭視野；選購品牌帽款須核對原廠安全召回批號（例：Decathlon EXPL 500 / ST 500 曾針對 2024/07–09 販售批次扣帶發布召回）。</li>
+            </ul>
+        </article>
+
+        <article class="m-card" data-cat="compat">
+            <div class="m-card-head">
+                <h2>螺絲膠、油脂與碳纖止滑劑使用對照</h2>
+                <span class="m-badge">化學品安全</span>
+            </div>
+            <ul>
+                <li><b>藍色螺絲膠（中強度・可拆卸）</b>：用於攸關安全但日後仍需拆卸的螺絲（如碟盤螺絲、煞車夾器固定螺絲、直裝大盤螺絲）。</li>
+                <li><b>紅色螺絲膠（高強度・需加熱拆）</b>：常規單車零件保養<b>不建議使用</b>，易導致滑牙或損壞鋁／碳零件。</li>
+                <li><b>耐水黃油 / 特氟龍油脂</b>：適用於頭碗培林、花鼓珠碗、金屬螺牙防咬死，以及<b>鋁／鋼座管配鋁／鋼車架</b>內壁。</li>
+            </ul>
+            <div class="callout">
+                <b>⚠️ 碳纖維零件禁塗黃油：</b>凡涉及<b>碳纖維座管或碳纖維車架／龍頭夾持面</b>，絕對嚴禁塗抹黃油（會大幅降低摩擦力造成下滑並誘發過度鎖緊壓裂），必須使用含摩擦微粒的<b>碳纖維止滑劑（Carbon Assembly Paste）</b>。
+            </div>
         </article>
 
         <article class="m-card" data-cat="torque" style="grid-column: 1 / -1;">
