@@ -685,7 +685,8 @@ const toolkitPages = [
     path.join('fitting', 'geometry.html'),
     path.join('maintenance', 'index.html'),
     path.join('routes', 'index.html'),
-    path.join('routes', 'R01', 'index.html')
+    path.join('routes', 'R01', 'index.html'),
+    path.join('routes', 'R02', 'index.html')
 ];
 toolkitPages.forEach(p => {
     assert(fs.existsSync(p), `Missing built toolkit page: ${p}`);
@@ -815,7 +816,7 @@ assert(maintScript, 'maintenance missing inline script');
 new vm.Script(maintScript[1], { filename: 'maintenance/inline.js' });
 
 const routesHtml = fs.readFileSync(path.join('routes', 'index.html'), 'utf8');
-assert(routesHtml.includes('桃林鐵馬道'), 'routes must include Taolin Bikeway');
+assert(routesHtml.includes('桃林鐵馬道') && routesHtml.includes('風中劍'), 'routes must include Taolin Bikeway and Feng-Zhong-Jian');
 assert(routesHtml.includes('renderThumbWithMap') && routesHtml.includes('data-route-href') && routesHtml.includes('wmts.nlsc.gov.tw/wmts/EMAP01') && routesHtml.includes('renderProfileSvg'), 'routes must include map-backed SVG thumb, direct detail links, NLSC EMAP01 and grade profile renderers');
 assert(!routesHtml.includes('gear-calc/index.html?scenario=') && !routesHtml.includes('齒比試算'), 'routes list must not link to gear-calc with scenario overwrite');
 assert(routesHtml.includes('strict-origin-when-cross-origin'), 'routes must enforce strict-origin-when-cross-origin for OSM/CyclOSM tiles');
@@ -824,33 +825,35 @@ const routesScript = routesHtml.match(/<script>([\s\S]*?)<\/script>/i);
 assert(routesScript, 'routes missing inline script');
 new vm.Script(routesScript[1], { filename: 'routes/inline.js' });
 
-// Test 38: Validate route detail page, geo.js payload, light.gpx privacy, and size budgets
-const r01DetailHtml = fs.readFileSync(path.join('routes', 'R01', 'index.html'), 'utf8');
-assert(r01DetailHtml.includes('strict-origin-when-cross-origin'), 'route detail must enforce referrer policy');
-assert(r01DetailHtml.includes('assets/vendor/leaflet/leaflet.js'), 'route detail must lazy-load vendored Leaflet');
-assert(r01DetailHtml.includes('wmts.nlsc.gov.tw/wmts/EMAP5'), 'route detail must include NLSC EMAP5 basemap');
-assert(r01DetailHtml.includes('detailEleSvgHost') && r01DetailHtml.includes('hoverMarker'), 'route detail must include synchronized slope strip and hover marker');
-assert(r01DetailHtml.includes('rd-grade-legend') && r01DetailHtml.includes('fullscreenBtn') && r01DetailHtml.includes('rd-fullscreen'), 'route detail must include 6-level grade legend and fullscreen map toggle');
-assert(!r01DetailHtml.includes('gear-calc/index.html?scenario=') && !r01DetailHtml.includes('齒比試算'), 'route detail must not link to gear-calc with scenario overwrite');
-assert(!r01DetailHtml.includes("down: '下坡'"), 'route detail slope bins must be direction-agnostic without downhill bin');
-const r01Stats = JSON.parse(fs.readFileSync(path.join('apps', 'routes', 'generated', 'R01.stats.json'), 'utf8'));
-assert(r01Stats.profile.bins.every(b => b.bin !== 'down'), 'R01 stats profile bins must not contain down bin');
-assert(r01Stats.profile.gradePct.every(g => g >= 0), 'R01 stats profile gradePct must be direction-agnostic (>= 0)');
-const r01Script = r01DetailHtml.match(/<script>([\s\S]*?)<\/script>/i);
-assert(r01Script, 'route detail missing inline script');
-new vm.Script(r01Script[1], { filename: 'routes/R01/inline.js' });
+// Test 38: Validate route detail pages, geo.js payloads, light.gpx privacy, and size budgets
+['R01', 'R02'].forEach(rid => {
+    const detailHtml = fs.readFileSync(path.join('routes', rid, 'index.html'), 'utf8');
+    assert(detailHtml.includes('strict-origin-when-cross-origin'), `${rid} route detail must enforce referrer policy`);
+    assert(detailHtml.includes('assets/vendor/leaflet/leaflet.js'), `${rid} route detail must lazy-load vendored Leaflet`);
+    assert(detailHtml.includes('wmts.nlsc.gov.tw/wmts/EMAP5'), `${rid} route detail must include NLSC EMAP5 basemap`);
+    assert(detailHtml.includes('detailEleSvgHost') && detailHtml.includes('hoverMarker'), `${rid} route detail must include synchronized slope strip and hover marker`);
+    assert(detailHtml.includes('rd-grade-legend') && detailHtml.includes('fullscreenBtn') && detailHtml.includes('rd-fullscreen'), `${rid} route detail must include 6-level grade legend and fullscreen map toggle`);
+    assert(!detailHtml.includes('gear-calc/index.html?scenario=') && !detailHtml.includes('齒比試算'), `${rid} route detail must not link to gear-calc with scenario overwrite`);
+    assert(!detailHtml.includes("down: '下坡'"), `${rid} route detail slope bins must be direction-agnostic without downhill bin`);
+    const stats = JSON.parse(fs.readFileSync(path.join('apps', 'routes', 'generated', `${rid}.stats.json`), 'utf8'));
+    assert(stats.profile.bins.every(b => b.bin !== 'down'), `${rid} stats profile bins must not contain down bin`);
+    assert(stats.profile.gradePct.every(g => g >= 0), `${rid} stats profile gradePct must be direction-agnostic (>= 0)`);
+    const rScript = detailHtml.match(/<script>([\s\S]*?)<\/script>/i);
+    assert(rScript, `${rid} route detail missing inline script`);
+    new vm.Script(rScript[1], { filename: `routes/${rid}/inline.js` });
 
-const r01GeoPath = path.join('routes', 'generated', 'R01.geo.js');
-const r01GeoCode = fs.readFileSync(r01GeoPath, 'utf8');
-assert(fs.statSync(r01GeoPath).size < 150 * 1024, 'R01.geo.js must be < 150KB');
-const geoCtx = vm.createContext({ window: {} });
-vm.runInContext(r01GeoCode, geoCtx);
-assert(geoCtx.window.__WBT_GEO && geoCtx.window.__WBT_GEO.R01 && geoCtx.window.__WBT_GEO.R01.points.length >= 20, 'R01.geo.js must define window.__WBT_GEO.R01.points');
+    const geoPath = path.join('routes', 'generated', `${rid}.geo.js`);
+    const geoCode = fs.readFileSync(geoPath, 'utf8');
+    assert(fs.statSync(geoPath).size < 150 * 1024, `${rid}.geo.js must be < 150KB`);
+    const geoCtx = vm.createContext({ window: {} });
+    vm.runInContext(geoCode, geoCtx);
+    assert(geoCtx.window.__WBT_GEO && geoCtx.window.__WBT_GEO[rid] && geoCtx.window.__WBT_GEO[rid].points.length >= 20, `${rid}.geo.js must define window.__WBT_GEO.${rid}.points`);
 
-const r01LightGpx = fs.readFileSync(path.join('routes', 'generated', 'R01.light.gpx'), 'utf8');
-assert(!/<time>/i.test(r01LightGpx), 'R01.light.gpx must strip all <time> timestamps');
-assert(!/61號|家門口/.test(r01LightGpx), 'R01.light.gpx must not contain private address strings');
-assert(r01LightGpx.includes('ODbL') && r01LightGpx.includes('<trkpt'), 'R01.light.gpx must include trackpoints and license attribution');
+    const lightGpx = fs.readFileSync(path.join('routes', 'generated', `${rid}.light.gpx`), 'utf8');
+    assert(!/<time>/i.test(lightGpx), `${rid}.light.gpx must strip all <time> timestamps`);
+    assert(!/61號|家門口/.test(lightGpx), `${rid}.light.gpx must not contain private address strings`);
+    assert(lightGpx.includes('ODbL') && lightGpx.includes('<trkpt'), `${rid}.light.gpx must include trackpoints and license attribution`);
+});
 console.log('[PASS] Test 37 & 38: maintenance SOPs, routes SVG cards, Leaflet facade, geo.js VM load, and GPX privacy verified');
 
 console.log('================================================================');
