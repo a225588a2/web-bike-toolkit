@@ -231,6 +231,50 @@
             font-size: 13px;
             color: var(--wbt-text-secondary);
         }
+        .rec-sites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 14px;
+        }
+        .rec-site-card {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--wbt-bg-card);
+            border: 1px solid var(--wbt-border);
+            border-radius: 12px;
+            padding: 16px 18px;
+            text-decoration: none;
+            color: inherit;
+            transition: border-color 0.16s ease, background 0.16s ease;
+        }
+        .rec-site-card:hover {
+            background: var(--wbt-bg-card-hover);
+            border-color: var(--wbt-accent);
+        }
+        .rec-site-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .rec-site-title {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: #fff;
+        }
+        .rec-site-desc {
+            font-size: 13px;
+            color: var(--wbt-text-secondary);
+        }
+        .rec-site-url {
+            margin-top: auto;
+            font-size: 12px;
+            font-family: var(--wbt-font-mono);
+            color: var(--wbt-accent-cyan);
+            word-break: break-all;
+        }
         @media (max-width: 1100px) {
             .portal-top-grid {
                 grid-template-columns: 1fr;
@@ -347,7 +391,7 @@
                 <a class="fit-sub-item" href="./fitting/geometry.html">
                     <div>
                         <div class="fit-sub-title">📏 車架幾何圖鑑與比對器</div>
-                        <div class="fit-sub-desc">13 項互動 SVG 圖解・自動匯入 Fit 目標驗算車架</div>
+                        <div class="fit-sub-desc">16 項互動 SVG 圖解・自動匯入 Fit 目標驗算車架</div>
                     </div>
                     <span class="fit-sub-go">開啟 →</span>
                 </a>
@@ -375,11 +419,11 @@
                 <span class="tool-tag">結構化路線庫</span>
             </div>
             <h2>公共單車路線指南</h2>
-            <p>收錄不含任何私人資訊的公開騎乘路線（首發收錄桃園「桃林鐵馬道」），支援縣市、難度階梯、鋪面特色檢索並串聯齒比試算。</p>
+            <p>收錄不含任何私人資訊的公開騎乘路線（涵蓋桃園「桃林鐵馬道」、台北「風中劍」等），支援縣市、難度階梯檢索與全螢幕互動地圖／坡度剖析。</p>
             <div class="tool-meta">
                 <span>L1～L4 分級</span>
                 <span>公開起訖地標</span>
-                <span>齒比試算聯動</span>
+                <span>全螢幕互動地圖</span>
             </div>
             <div class="tool-cta">瀏覽騎乘路線 →</div>
         </a>
@@ -392,9 +436,26 @@
             ② 在 <strong>Fitting 計算機</strong> 算出目標 Reach／Stack 與建議曲柄長度後，一鍵帶入 <strong>車架幾何比對器</strong> 驗算車架尺寸，或帶入 <strong>齒比幾何分析</strong> 比較不同曲柄長的踩踏壓力。
         </p>
     </section>
+
+    <div class="section-title" style="margin-top:24px;">🌐 推薦單車網站</div>
+    <section class="rec-sites-grid" id="portalRecSites" aria-label="推薦單車網站"></section>
 </main>
 <script>
+const RECOMMENDED_SITES = __RECOMMENDED_SITES__;
 (function () {
+    var recHost = document.getElementById('portalRecSites');
+    if (recHost && Array.isArray(RECOMMENDED_SITES)) {
+        recHost.innerHTML = RECOMMENDED_SITES.map(function (s) {
+            return '<a class="rec-site-card" href="' + s.url + '" target="_blank" rel="noopener noreferrer">' +
+                '<div class="rec-site-top">' +
+                    '<span class="rec-site-title">' + s.name + '</span>' +
+                    '<span class="tool-tag">' + s.tag + '</span>' +
+                '</div>' +
+                '<div class="rec-site-desc">' + s.desc + '</div>' +
+                '<div class="rec-site-url">' + s.url + ' ↗</div>' +
+            '</a>';
+        }).join('');
+    }
     function readJson(key) {
         try {
             var raw = localStorage.getItem(key);

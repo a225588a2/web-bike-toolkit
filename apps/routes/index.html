@@ -295,6 +295,68 @@
             font-size: 12.5px;
             color: var(--wbt-text-secondary);
         }
+        .r-rec-section {
+            margin-top: 26px;
+        }
+        .r-rec-title {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--wbt-accent-cyan);
+            margin-bottom: 12px;
+        }
+        .r-rec-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 14px;
+        }
+        .r-rec-card {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--wbt-bg-card);
+            border: 1px solid var(--wbt-border);
+            border-radius: 12px;
+            padding: 16px 18px;
+            text-decoration: none;
+            color: inherit;
+            transition: border-color 0.16s ease, background 0.16s ease;
+        }
+        .r-rec-card:hover {
+            background: var(--wbt-bg-card-hover);
+            border-color: var(--wbt-accent);
+        }
+        .r-rec-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .r-rec-name {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: #fff;
+        }
+        .r-rec-tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 999px;
+            border: 1px solid var(--wbt-border);
+            color: var(--wbt-text-secondary);
+            background: var(--wbt-bg-surface);
+        }
+        .r-rec-desc {
+            font-size: 13px;
+            color: var(--wbt-text-secondary);
+        }
+        .r-rec-url {
+            margin-top: auto;
+            font-size: 12px;
+            font-family: var(--wbt-font-mono);
+            color: var(--wbt-accent-cyan);
+            word-break: break-all;
+        }
         @media (max-width: 768px) {
             .routes-wrap { padding: 12px 12px 48px; }
             .routes-grid { grid-template-columns: 1fr; }
@@ -340,6 +402,11 @@
 
     <section class="routes-grid" id="routesGrid"></section>
 
+    <section class="r-rec-section" aria-label="推薦路線網站">
+        <h2 class="r-rec-title">🌐 推薦路線網站</h2>
+        <div class="r-rec-grid" id="routesRecSites"></div>
+    </section>
+
     <section class="r-schema-note">
         <b>📌 路線維護管線：</b>將公開 <code>.gpx</code> 置於 <code>apps/routes/gpx/&lt;ID&gt;.gpx</code> 並於 <code>apps/routes/data/routes_data.json</code> 填寫敘述與授權標註後，依序執行 <code>python3 scripts/gpx_ingest.py</code> 與 <code>python3 scripts/build_all.py</code>，即可自動更新地圖底圖縮圖、高程剖面與乾淨 GPX。
     </section>
@@ -347,8 +414,24 @@
 
 <script>
 const ROUTES_DATA = __ROUTES_DATA__;
+const RECOMMENDED_SITES = __RECOMMENDED_SITES__;
 
 (function () {
+    var recHost = document.getElementById('routesRecSites');
+    if (recHost && Array.isArray(RECOMMENDED_SITES)) {
+        recHost.innerHTML = RECOMMENDED_SITES.filter(function (s) {
+            return !s.category || s.category === 'routes';
+        }).map(function (s) {
+            return '<a class="r-rec-card" href="' + s.url + '" target="_blank" rel="noopener noreferrer">' +
+                '<div class="r-rec-head">' +
+                    '<span class="r-rec-name">' + s.name + '</span>' +
+                    '<span class="r-rec-tag">' + s.tag + '</span>' +
+                '</div>' +
+                '<div class="r-rec-desc">' + s.desc + '</div>' +
+                '<div class="r-rec-url">' + s.url + ' ↗</div>' +
+            '</a>';
+        }).join('');
+    }
     var BIN_COLORS = {
         flat: '#64748b',
         easy: '#34d399',

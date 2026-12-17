@@ -59,7 +59,9 @@ def render_shell(html, root_rel, active_nav_key, theme_css, nav_tpl):
 
 
 def build_portal(theme_css, nav_tpl):
+    rec_sites = read_text("shared/recommended_sites.json").strip()
     html = read_text("apps/portal/index.html")
+    html = html.replace("__RECOMMENDED_SITES__", rec_sites)
     html = render_shell(html, ".", "__NAV_PORTAL__", theme_css, nav_tpl)
     write_text("index.html", html)
 
@@ -171,9 +173,11 @@ def build_routes(theme_css, nav_tpl):
         write_text(f"routes/{rid}/index.html", d_html)
 
     routes_json_str = json.dumps(merged_routes, ensure_ascii=False)
+    rec_sites = read_text("shared/recommended_sites.json").strip()
     html = read_text("apps/routes/index.html")
     html = html.replace("__ROUTES_DATA__", routes_json_str)
     html = html.replace("__BASEMAPS_JSON__", basemaps_json_str)
+    html = html.replace("__RECOMMENDED_SITES__", rec_sites)
     html = render_shell(html, "..", "__NAV_ROUTES__", theme_css, nav_tpl)
     write_text("routes/index.html", html)
 
