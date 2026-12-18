@@ -817,14 +817,14 @@ assert(maintScript, 'maintenance missing inline script');
 new vm.Script(maintScript[1], { filename: 'maintenance/inline.js' });
 
 const portalHtml = fs.readFileSync('index.html', 'utf8');
-assert(portalHtml.includes('https://taiwanbike.tw/bikeRoute/tour'), 'portal index.html must include recommended taiwanbike route site');
+assert(portalHtml.includes('https://taiwanbike.tw/bikeRoute/tour') && portalHtml.includes('https://bike100.tw/'), 'portal index.html must include recommended route sites');
 const portalScript = portalHtml.match(/<script>([\s\S]*?)<\/script>/i);
 assert(portalScript, 'portal index.html missing inline script');
 new vm.Script(portalScript[1], { filename: 'portal/inline.js' });
 
 const routesHtml = fs.readFileSync(path.join('routes', 'index.html'), 'utf8');
 assert(routesHtml.includes('桃林鐵馬道') && routesHtml.includes('風中劍'), 'routes must include Taolin Bikeway and Feng-Zhong-Jian');
-assert(routesHtml.includes('https://taiwanbike.tw/bikeRoute/tour'), 'routes must include recommended taiwanbike route site');
+assert(routesHtml.includes('https://taiwanbike.tw/bikeRoute/tour') && routesHtml.includes('https://bike100.tw/'), 'routes must include recommended route sites');
 assert(routesHtml.includes('renderThumbWithMap') && routesHtml.includes('data-route-href') && routesHtml.includes('wmts.nlsc.gov.tw/wmts/EMAP01') && routesHtml.includes('renderProfileSvg'), 'routes must include map-backed SVG thumb, direct detail links, NLSC EMAP01 and grade profile renderers');
 assert(!routesHtml.includes('gear-calc/index.html?scenario=') && !routesHtml.includes('齒比試算'), 'routes list must not link to gear-calc with scenario overwrite');
 assert(routesHtml.includes('strict-origin-when-cross-origin'), 'routes must enforce strict-origin-when-cross-origin for OSM/CyclOSM tiles');
